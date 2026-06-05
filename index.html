@@ -1338,29 +1338,29 @@ async function sendMessageToAI(userMessage) {
         }
 
         // ================== GEMINI 2.5 API INTEGRATION (WITH EXPONENTIAL BACKOFF) ==================
-        async function fetchGeminiWithBackoff(systemPrompt, userQuery, maxRetries = 5) {
-            const activeApiKey = apiKey;
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${activeApiKey}`;
+        async function fetchGeminiWithBackoff(systemPrompt, userQuery) {
+  try {
+    const response = await fetch('/api/chat', { 
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ 
+        message: `System: ${systemPrompt}\nUser: ${userQuery}` 
+      })
+    });
+    
+    if (response.ok) {
+      const data = await response.json();
+      return data.reply; // Trả về kết quả văn bản cho các hàm xử lý giao diện cũ phía dưới dùng tiếp
+    } else {
+      console.error("Lỗi backend:", response.statusText);
+      return "Có lỗi xảy ra khi kết nối máy chủ.";
+    }
+  } catch (e) {
+    console.error("Lỗi kết nối:", e);
+    return "Không thể kết nối đến backend.";
+  }
+}
 
-            const payload = {
-                contents: [{ parts: [{ text: userQuery }] }],
-                systemInstruction: { parts: [{ text: systemPrompt }] }
-            };
-
-            for (let i = 0; i < maxRetries; i++) {
-                try {
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (response.ok) {
-                        const data = await response.json();
-                        const textResult = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                        if (textResult) return textResult;
-                    }
-                } catch (e) {
                     // Silent catch for retry cycle
                 }
 
