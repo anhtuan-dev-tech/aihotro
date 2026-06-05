@@ -1,0 +1,2659 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full bg-slate-50/50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supitv - PEER AI Career Platform</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f6ff',
+                            100: '#e0edff',
+                            200: '#bcd7ff',
+                            300: '#82b4ff',
+                            400: '#438aff',
+                            500: '#175eff',
+                            600: '#004cd0', /* Beautiful blue matching professional branding */
+                            700: '#003eb3',
+                            800: '#003496',
+                            900: '#00297a',
+                            950: '#001952',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'blob': 'blob 8s infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(40px, -60px) scale(1.15)' },
+                            '66%': { transform: 'translate(-30px, 30px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+// Khi người dùng bấm nút gửi tin nhắn
+async function sendMessageToAI(userMessage) {
+  
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: userMessage })
+ 
+  
+  const data = await response.json();
+  console.log("AI trả lời:", data.reply);
+  // Đoạn này bạn cho hiện data.reply lên màn hình chat của bạn nhé
+}
+
+    </script>
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar for modern feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+            border: 2px solid #f8fafc;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col text-slate-800 antialiased overflow-x-hidden bg-slate-50/50">
+
+    <!-- THÔNG BÁO POPUP CUSTOM (Thay cho Alert) -->
+    <div id="toast" class="fixed top-6 right-6 z-50 transform translate-y-[-150%] transition-transform duration-300 ease-out flex items-center p-4 space-x-3 w-full max-w-sm text-gray-500 bg-white rounded-2xl shadow-2xl border border-slate-100 pointer-events-none" role="alert">
+        <div class="inline-flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-xl pointer-events-auto shadow-sm" id="toast-icon-bg">
+            <i id="toast-icon" data-lucide="info" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="flex-1 pointer-events-auto">
+            <p id="toast-message" class="text-sm font-semibold text-slate-800"></p>
+        </div>
+    </div>
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-100/85 sticky top-0 z-40 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 py-3">
+                
+                <!-- Logo brand layout -->
+                <div class="flex flex-col cursor-pointer justify-center select-none group" onclick="switchTab('dashboard')">
+                    <span class="text-2xl font-black bg-gradient-to-r from-brand-600 to-indigo-600 bg-clip-text text-transparent leading-none tracking-tight group-hover:opacity-90 transition-opacity">Supitv</span>
+                    <span class="text-slate-400 text-[9px] font-extrabold tracking-widest leading-none mt-1 uppercase">PEER AI</span>
+                </div>
+
+                <!-- Desktop Navigation Menu Bar -->
+                <nav class="hidden lg:flex items-center space-x-1 bg-slate-100/50 p-1 rounded-2xl border border-slate-100/60">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-[#0066cc] bg-[#f0f7ff] flex items-center gap-2 shadow-sm shadow-blue-50">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i>Tổng quan
+                    </button>
+                    <button onclick="switchTab('profile')" id="nav-profile" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-white transition-all duration-200 flex items-center gap-2">
+                        <i data-lucide="user-circle" class="w-4 h-4"></i>Hồ sơ năng lực
+                    </button>
+                    <button onclick="switchTab('roadmap')" id="nav-roadmap" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-white transition-all duration-200 flex items-center gap-2">
+                        <i data-lucide="map" class="w-4 h-4"></i>Lộ trình học tập
+                    </button>
+                    <button onclick="switchTab('jobs')" id="nav-jobs" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-white transition-all duration-200 flex items-center gap-2">
+                        <i data-lucide="briefcase" class="w-4 h-4"></i>Gợi ý việc làm
+                    </button>
+                    <button onclick="switchTab('chat')" id="nav-chat" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-white transition-all duration-200 flex items-center gap-2">
+                        <i data-lucide="message-square-text" class="w-4 h-4"></i>Trợ lý AI
+                    </button>
+                </nav>
+
+                <!-- Auth Action Buttons -->
+                <div class="flex items-center gap-4">
+                    <div id="auth-unlogged" class="flex items-center gap-4">
+                        <button onclick="openAuthModal('signin')" class="text-sm font-bold text-slate-500 hover:text-slate-900 transition-colors">Đăng nhập</button>
+                        <button onclick="openAuthModal('signup')" class="text-sm font-extrabold text-white bg-brand-600 hover:bg-brand-700 px-6 py-3 rounded-xl shadow-lg shadow-blue-100 transition-all duration-200 transform active:scale-95 hover:-translate-y-0.5">Đăng ký</button>
+                    </div>
+                    
+                    <div id="auth-logged" class="hidden flex items-center gap-3">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-sm font-semibold text-slate-800" id="user-display-name">Sinh viên</p>
+                            <p class="text-[10px] text-emerald-500 font-bold flex items-center justify-end gap-1"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span> Đồng bộ</p>
+                        </div>
+                        <div class="relative group">
+                            <button class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i data-lucide="user" class="w-5 h-5 text-brand-600"></i>
+                            </button>
+                            <!-- Dropdown -->
+                            <div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-2xl border border-slate-100 py-1 hidden group-hover:block transition-all duration-200">
+                                <button onclick="switchTab('profile')" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium">
+                                    <i data-lucide="user-cog" class="w-4 h-4"></i> Cập nhật hồ sơ
+                                </button>
+                                <hr class="border-slate-100 my-1">
+                                <button onclick="handleSignOut()" class="w-full text-left px-4 py-2.5 text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2 font-medium">
+                                    <i data-lucide="log-out" class="w-4 h-4"></i> Đăng xuất
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MOBILE NAVIGATION (FOOTER BAR) -->
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 py-3 px-4 z-45 flex justify-around shadow-2xl">
+        <button onclick="switchTab('dashboard')" id="mobile-nav-dashboard" class="flex flex-col items-center gap-1 text-[#0066cc] font-semibold">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            <span class="text-[10px]">Tổng quan</span>
+        </button>
+        <button onclick="switchTab('profile')" id="mobile-nav-profile" class="flex flex-col items-center gap-1 text-slate-400 hover:text-brand-600 font-medium">
+            <i data-lucide="user-circle" class="w-5 h-5"></i>
+            <span class="text-[10px]">Hồ sơ</span>
+        </button>
+        <button onclick="switchTab('roadmap')" id="mobile-nav-roadmap" class="flex flex-col items-center gap-1 text-slate-400 hover:text-brand-600 font-medium">
+            <i data-lucide="map" class="w-5 h-5"></i>
+            <span class="text-[10px]">Lộ trình</span>
+        </button>
+        <button onclick="switchTab('jobs')" id="mobile-nav-jobs" class="flex flex-col items-center gap-1 text-slate-400 hover:text-brand-600 font-medium">
+            <i data-lucide="briefcase" class="w-5 h-5"></i>
+            <span class="text-[10px]">Việc làm</span>
+        </button>
+        <button onclick="switchTab('chat')" id="mobile-nav-chat" class="flex flex-col items-center gap-1 text-slate-400 hover:text-brand-600 font-medium">
+            <i data-lucide="message-square-text" class="w-5 h-5"></i>
+            <span class="text-[10px]">Trợ lý</span>
+        </button>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 mb-24 md:mb-12 overflow-y-auto">
+
+        <!-- ================== SCREEN 1: DASHBOARD (HOME) ================== -->
+        <div id="screen-dashboard" class="space-y-8">
+            <!-- Hero banner with stunning backdrop shapes -->
+            <div class="relative bg-gradient-to-r from-[#004cd0] via-blue-800 to-indigo-900 text-white rounded-3xl p-8 sm:p-12 overflow-hidden shadow-2xl shadow-blue-900/10">
+                <div class="absolute top-0 right-0 -mt-12 -mr-12 w-80 h-80 rounded-full bg-brand-400 opacity-25 blur-3xl animate-pulse-slow pointer-events-none"></div>
+                <div class="absolute -bottom-10 left-1/3 w-96 h-96 rounded-full bg-indigo-500 opacity-25 blur-3xl animate-blob pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-3xl space-y-5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-semibold uppercase tracking-wider text-brand-100 border border-white/10">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-yellow-300 animate-pulse"></i> Supitv AI-Powered Engine
+                    </span>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+                        Kiến tạo sự nghiệp cùng <br class="hidden sm:inline"><span class="bg-gradient-to-r from-brand-200 via-emerald-300 to-teal-200 bg-clip-text text-transparent">Trí Tuệ Nhân Tạo Supitv</span>
+                    </h1>
+                    <p class="text-slate-200 text-sm sm:text-base leading-relaxed font-light max-w-2xl">
+                        Hệ thống Supitv đồng bộ hóa học bạ, kỹ năng cốt lõi và ưu thế cá nhân để thiết lập một bản đồ nâng cấp bản thân, rèn luyện phỏng vấn thử thực chiến và tự động kết nối nhà tuyển dụng nhanh chóng.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-3">
+                        <button onclick="switchTab('simulator')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-extrabold text-sm shadow-lg shadow-orange-500/20 hover:opacity-95 transition-all flex items-center gap-2 group transform active:scale-95">
+                            <i data-lucide="award" class="w-5 h-5 text-white animate-pulse"></i> Trải Nghiệm AI Tuyển Dụng
+                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                        <button onclick="switchTab('profile')" class="px-6 py-3.5 rounded-xl bg-white text-brand-600 font-extrabold text-sm shadow-sm hover:bg-slate-50 transition-all transform active:scale-95 border border-slate-150">
+                            Cập nhật Hồ Sơ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Quick View -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 hover:border-brand-100 hover:shadow-2xl hover:shadow-brand-100/30 transition-all duration-300 flex flex-col justify-between group">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center group-hover:bg-brand-600 group-hover:text-white transition-all duration-300 shadow-sm">
+                            <i data-lucide="user-check" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-850">Thiết lập Hồ Sơ</h3>
+                        <p class="text-slate-500 text-xs leading-relaxed">Nhập đầy đủ thông tin về kỹ năng, học văn, ưu nhược điểm để làm cơ sở cho AI hiểu rõ định hướng của bạn.</p>
+                    </div>
+                    <button onclick="switchTab('profile')" class="mt-6 text-xs font-bold text-brand-600 hover:text-brand-800 flex items-center gap-1">Cập nhật hồ sơ <i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 hover:border-brand-100 hover:shadow-2xl hover:shadow-brand-100/30 transition-all duration-300 flex flex-col justify-between group">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-605 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition-all duration-300 shadow-sm">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-855">AI Tuyển Dụng 🌟</h3>
+                        <p class="text-slate-500 text-xs leading-relaxed">Mô phỏng đợt tuyển dụng thực tế, lọc CV cá nhân, chấm điểm đỗ và phỏng vấn tương tác thông minh 1:1.</p>
+                    </div>
+                    <button onclick="switchTab('simulator')" class="mt-6 text-xs font-bold text-amber-600 hover:text-amber-800 flex items-center gap-1">Thử thách ngay <i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 hover:border-brand-100 hover:shadow-2xl hover:shadow-brand-100/30 transition-all duration-300 flex flex-col justify-between group">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:bg-teal-500 group-hover:text-white transition-all duration-300 shadow-sm">
+                            <i data-lucide="route" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-850">Lộ Trình Học</h3>
+                        <p class="text-slate-500 text-xs leading-relaxed">Nhận lộ trình định hướng học tập chi tiết từng tuần, bồi đắp lỗ hổng kiến thức chuyên môn xây dựng bởi AI.</p>
+                    </div>
+                    <button onclick="switchTab('roadmap')" class="mt-6 text-xs font-bold text-teal-600 hover:text-teal-850 flex items-center gap-1">Xem lộ trình <i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                </div>
+                <!-- Card 4 -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 hover:border-brand-100 hover:shadow-2xl hover:shadow-brand-100/30 transition-all duration-300 flex flex-col justify-between group">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-500 group-hover:text-white transition-all duration-300 shadow-sm">
+                            <i data-lucide="compass" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-850">Nhận Việc Làm</h3>
+                        <p class="text-slate-500 text-xs leading-relaxed">Hệ thống đề xuất chính xác các doanh nghiệp thực tế đang tuyển dụng khớp hoàn hảo với điểm mạnh học thuật.</p>
+                    </div>
+                    <button onclick="switchTab('jobs')" class="mt-6 text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">Nhận việc ngay <i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+
+            <!-- Dashboard Profile Status Quick Widget -->
+            <div class="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col md:flex-row justify-between items-center gap-6 shadow-sm">
+                <div class="flex items-center gap-4 w-full md:w-auto">
+                    <div class="w-14 h-14 bg-gradient-to-br from-brand-100 to-indigo-100 rounded-2xl flex items-center justify-center text-brand-650 flex-shrink-0">
+                        <i data-lucide="sparkle" class="w-8 h-8 text-brand-600"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold text-slate-800">Trạng thái hồ sơ của bạn</h4>
+                        <p class="text-slate-500 text-sm mt-0.5" id="profile-widget-status">Chưa cập nhật đầy đủ thông tin. Hãy hoàn thiện hồ sơ để AI đề xuất chính xác.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 w-full md:w-auto justify-end">
+                    <div class="h-2 w-36 bg-slate-100 rounded-full overflow-hidden hidden sm:block">
+                        <div id="profile-progress-bar" class="h-full bg-brand-600 w-[20%] transition-all duration-500"></div>
+                    </div>
+                    <span id="profile-progress-text" class="text-sm font-bold text-slate-650">20% Hoàn tất</span>
+                    <button onclick="switchTab('profile')" class="px-4 py-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5">
+                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Chỉnh sửa
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================== SCREEN 2: PROFILE INPUT ================== -->
+        <div id="screen-profile" class="hidden space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-2xl font-extrabold text-slate-900">Thiết lập Hồ sơ Năng lực</h2>
+                <p class="text-slate-505 text-sm mt-1">Cung cấp thông tin chi tiết về bản thân để AI Supitv chuẩn hóa cơ sở dữ liệu nghề nghiệp tương ứng.</p>
+            </div>
+
+            <form id="profile-form" onsubmit="handleSaveProfile(event)" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left major inputs (2 cols) -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                        <h3 class="text-md font-bold text-brand-600 border-b border-slate-100 pb-3 flex items-center gap-2">
+                            <i data-lucide="user-cog" class="w-5 h-5"></i> Thông tin cơ bản
+                        </h3>
+
+                        <!-- Location & Edu -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-650 uppercase tracking-wider mb-2">Nơi sinh sống và làm việc</label>
+                                <select id="input-location" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-medium">
+                                    <!-- Populated dynamically via JS -->
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-650 uppercase tracking-wider mb-2">Trình độ học vấn hiện tại</label>
+                                <select id="input-edu" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-medium">
+                                    <option value="Sinh viên năm cuối / Sắp tốt nghiệp">Sinh viên năm cuối / Sắp tốt nghiệp</option>
+                                    <option value="Đã tốt nghiệp Đại học">Đã tốt nghiệp Đại học</option>
+                                    <option value="Đã tốt nghiệp Cao đẳng">Đã tốt nghiệp Cao đẳng</option>
+                                    <option value="Cao học / Thạc sĩ">Cao học / Thạc sĩ</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Major and GPA -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-655 uppercase tracking-wider mb-2">Chuyên ngành chính</label>
+                                <input type="text" id="input-major" placeholder="Ví dụ: Công nghệ thông tin, Quản trị kinh doanh..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-655 uppercase tracking-wider mb-2">GPA hiện tại (Thang 4 hoặc 10)</label>
+                                <input type="text" id="input-gpa" placeholder="Ví dụ: 3.2/4.0 hoặc 8.0/10" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-medium">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skills, Strengths, Weaknesses -->
+                    <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                        <h3 class="text-md font-bold text-brand-600 border-b border-slate-100 pb-3 flex items-center gap-2">
+                            <i data-lucide="award" class="w-5 h-5"></i> Năng lực cốt lõi
+                        </h3>
+
+                        <!-- Skills -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="block text-xs font-bold text-slate-655 uppercase tracking-wider">Kỹ năng hiện có</label>
+                                <span class="text-[10px] text-slate-400 font-semibold bg-slate-100 px-2 py-0.5 rounded-full">Ngăn cách bởi dấu phẩy</span>
+                            </div>
+                            <input type="text" id="input-skills" placeholder="Ví dụ: Javascript, Git, Tiếng Anh giao tiếp, Excel nâng cao, Python" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-medium">
+                            <div class="flex flex-wrap gap-2 mt-3" id="quick-skills">
+                                <span class="text-[10px] text-slate-400 self-center">Chọn nhanh gợi ý:</span>
+                            </div>
+                        </div>
+
+                        <!-- Strengths -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-655 uppercase tracking-wider mb-2">Điểm mạnh</label>
+                            <input type="text" id="input-strengths" placeholder="Ví dụ: Làm việc nhóm tốt, Tự học nhanh, Chịu được áp lực cao" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-medium">
+                        </div>
+
+                        <!-- Weaknesses -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-655 uppercase tracking-wider mb-2">Điểm yếu</label>
+                            <input type="text" id="input-weaknesses" placeholder="Ví dụ: Thuyết trình chưa tự tin, Quản lý thời gian, Tiếng Anh chuyên ngành kém" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-medium">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side (Sở thích & Lưu thông tin) -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6 flex flex-col h-full justify-between">
+                        <div class="space-y-6">
+                            <h3 class="text-md font-bold text-brand-600 border-b border-slate-100 pb-3 flex items-center gap-2">
+                                <i data-lucide="heart" class="w-5 h-5"></i> Định hướng & Sở thích
+                            </h3>
+
+                            <!-- Interests -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-655 uppercase tracking-wider mb-2">Sở thích & Hướng phát triển</label>
+                                <textarea id="input-interests" rows="5" placeholder="Ví dụ: Thích làm việc với các hệ thống phân tích dữ liệu, muốn đi theo hướng phát triển ứng dụng di động..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-brand-600 focus:bg-white transition-all text-sm resize-none font-medium leading-relaxed"></textarea>
+                            </div>
+
+                            <!-- Career Target -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-655 uppercase tracking-wider mb-2">Vị trí mong muốn ứng tuyển</label>
+                                <input type="text" id="input-target" placeholder="Ví dụ: Developer Frontend, Business Analyst, UX UI Designer..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-medium">
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="pt-6 space-y-3 border-t border-slate-100">
+                            <button type="submit" class="w-full py-4 px-4 bg-brand-600 hover:bg-brand-700 text-white font-extrabold rounded-xl shadow-lg shadow-brand-100 transition-all flex items-center justify-center gap-2 transform active:scale-[0.98] hover:-translate-y-0.5">
+                                <i data-lucide="save" class="w-4 h-4"></i> Lưu Hồ Sơ & Cập Nhật
+                            </button>
+                            <p class="text-[11px] text-center text-slate-400 font-medium">Hồ sơ sẽ được lưu bảo mật trên thiết bị của bạn.</p>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- ================== SCREEN 3: AI RECRUITMENT SIMULATOR ================== -->
+        <div id="screen-simulator" class="hidden space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-2xl font-extrabold text-slate-900">AI Mô Phỏng Tuyển Dụng <span class="text-xs bg-gradient-to-r from-amber-500 to-orange-550 text-white px-2.5 py-1 rounded-full uppercase ml-1.5 font-bold animate-pulse">v2.5 PRO</span></h2>
+                <p class="text-slate-500 text-sm mt-1">Hệ thống chấm điểm CV tự động, đo lường tỉ lệ đậu các vị trí và tương tác phỏng vấn thực tế trực tiếp với Tech Lead ảo.</p>
+            </div>
+
+            <!-- Setup Simulator Step -->
+            <div id="simulator-setup-step" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- CV Entry -->
+                <div class="lg:col-span-2 bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                        <h3 class="text-md font-bold text-slate-850 flex items-center gap-2">
+                            <i data-lucide="file-text" class="w-5 h-5 text-brand-600"></i> Nhập Thông Tin CV Thực Chiến
+                        </h3>
+                        <button onclick="syncSimulatorFromProfile()" class="text-xs font-bold text-brand-600 hover:text-brand-800 bg-brand-50 px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin-slow"></i> Đồng bộ từ Hồ Sơ
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-655 uppercase tracking-wider mb-2">Kỹ năng cốt lõi</label>
+                            <input type="text" id="sim-skills" placeholder="Ví dụ: HTML, CSS, JavaScript, React, Git..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-brand-600 focus:bg-white transition-all font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-655 uppercase tracking-wider mb-2">Chứng chỉ đạt được</label>
+                            <input type="text" id="sim-certs" placeholder="Ví dụ: IELTS 6.5, Chứng chỉ React Udemy, Tin học MOS..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-brand-600 focus:bg-white transition-all font-medium">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-655 uppercase tracking-wider mb-2">Các dự án đã làm (Mô tả ngắn gọn)</label>
+                        <textarea id="sim-projects" rows="4" placeholder="Ví dụ: 
+- Dự án 1: Landing Page bán hàng thời trang (Sử dụng HTML, CSS, JavaScript).
+- Dự án 2: Web app quản lý công việc (Sử dụng React, TailwindCSS, LocalStorage)." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-brand-600 focus:bg-white transition-all resize-none font-medium leading-relaxed"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-655 uppercase tracking-wider mb-2">Kinh nghiệm thực tế / Hoạt động ngoại khóa</label>
+                        <textarea id="sim-experience" rows="4" placeholder="Ví dụ: 
+- Thành viên Ban truyền thông CLB Sinh viên khởi nghiệp.
+- Chưa có kinh nghiệm thực tập thực tế, đang tìm cơ hội Internship đầu tiên." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-brand-600 focus:bg-white transition-all resize-none font-medium leading-relaxed"></textarea>
+                    </div>
+                </div>
+
+                <!-- Position choosing -->
+                <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                    <div class="space-y-6">
+                        <h3 class="text-md font-bold text-slate-850 border-b border-slate-100 pb-3 flex items-center gap-2">
+                            <i data-lucide="target" class="w-5 h-5 text-amber-500"></i> Chọn Vị Trí Ứng Tuyển Thử
+                        </h3>
+                        
+                        <div class="space-y-3" id="sim-position-options">
+                            <label class="flex items-center gap-3.5 p-4 rounded-2xl border border-brand-250 bg-brand-50/30 cursor-pointer hover:bg-brand-50 transition-all shadow-sm shadow-blue-50/50">
+                                <input type="radio" name="sim-position" value="Frontend Intern" checked class="text-brand-600 focus:ring-brand-500 h-4.5 w-4.5">
+                                <div>
+                                    <p class="text-sm font-extrabold text-slate-850">Frontend Intern</p>
+                                    <p class="text-[10px] text-slate-450 mt-0.5 font-medium leading-none">Yêu cầu: HTML/CSS, JS, React/Vue, responsive...</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-3.5 p-4 rounded-2xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all">
+                                <input type="radio" name="sim-position" value="Backend Intern" class="text-brand-600 focus:ring-brand-500 h-4.5 w-4.5">
+                                <div>
+                                    <p class="text-sm font-extrabold text-slate-850">Backend Intern</p>
+                                    <p class="text-[10px] text-slate-450 mt-0.5 font-medium leading-none">Yêu cầu: Node.js/Python/Java, SQL/NoSQL, RESTful API...</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-3.5 p-4 rounded-2xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all">
+                                <input type="radio" name="sim-position" value="Tester Intern" class="text-brand-600 focus:ring-brand-500 h-4.5 w-4.5">
+                                <div>
+                                    <p class="text-sm font-extrabold text-slate-850">Tester / QA Intern</p>
+                                    <p class="text-[10px] text-slate-400 mt-0.5 font-medium leading-none">Yêu cầu: Testcase, Manual test, Tư duy logic, SQL...</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-3.5 p-4 rounded-2xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all">
+                                <input type="radio" name="sim-position" value="Data Analyst Intern" class="text-brand-600 focus:ring-brand-500 h-4.5 w-4.5">
+                                <div>
+                                    <p class="text-sm font-extrabold text-slate-850">Data Analyst Intern</p>
+                                    <p class="text-[10px] text-slate-400 mt-0.5 font-medium leading-none">Yêu cầu: SQL, Excel nâng cao, Python/R, PowerBI...</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 border-t border-slate-100">
+                        <button onclick="startRecruitmentSimulation()" class="w-full py-4 px-4 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-extrabold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 transform active:scale-[0.98] hover:-translate-y-0.5">
+                            <i data-lucide="play-circle" class="w-5 h-5 animate-pulse"></i> Nộp CV & Khởi Chạy Giả Lập
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulator Results Panel -->
+            <div id="simulator-results-panel" class="hidden space-y-6">
+                <!-- Header block -->
+                <div class="p-5 bg-slate-900 text-white rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-brand-500/15 border border-brand-500/20 text-brand-400 rounded-2xl flex items-center justify-center">
+                            <i data-lucide="cpu" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-brand-400 uppercase tracking-widest font-mono">Trình giả lập Supitv</span>
+                            <h3 class="text-base font-extrabold tracking-tight mt-0.5" id="sim-header-title">Đang ứng tuyển vị trí: Frontend Intern</h3>
+                        </div>
+                    </div>
+                    <button onclick="resetSimulation()" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5 border border-white/10">
+                        <i data-lucide="corner-up-left" class="w-3.5 h-3.5"></i> Ứng tuyển lại / Đổi vị trí
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Column 1 & 2: CV Assessment & Suggestions -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                                <h4 class="text-base font-extrabold text-slate-850 flex items-center gap-2">
+                                    <i data-lucide="file-check-2" class="w-5 h-5 text-[#0066cc]"></i> Kết Quả Sàng Lọc CV (ATS)
+                                </h4>
+                                <span class="text-xs text-slate-400 font-bold bg-slate-100 px-2.5 py-1 rounded-lg">Đánh giá bởi AI</span>
+                            </div>
+
+                            <div class="flex flex-col md:flex-row gap-6 items-center">
+                                <div class="flex flex-col items-center justify-center p-5 bg-slate-50/60 rounded-3xl border border-slate-100 text-center w-full md:w-48 flex-shrink-0">
+                                    <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block mb-3 font-mono">Điểm số CV</span>
+                                    <div class="relative flex items-center justify-center w-28 h-28">
+                                        <svg class="w-full h-full transform -rotate-90">
+                                            <circle cx="56" cy="56" r="46" stroke="#e2e8f0" stroke-width="6" fill="transparent" />
+                                            <circle id="sim-cv-circle" cx="56" cy="56" r="46" stroke="#f59e0b" stroke-width="6" stroke-dasharray="289" stroke-dashoffset="289" fill="transparent" class="transition-all duration-1000 ease-out" />
+                                        </svg>
+                                        <span id="sim-cv-score-text" class="absolute text-2xl font-black text-slate-850">0/100</span>
+                                    </div>
+                                    <span id="sim-cv-grade-badge" class="mt-4 px-3 py-1 bg-amber-50 text-amber-700 text-[10px] font-bold rounded-xl border border-amber-200">ĐẠT SƠ KHẢO</span>
+                                </div>
+
+                                <div class="flex-1 space-y-4 w-full">
+                                    <div>
+                                        <span class="text-xs font-extrabold text-emerald-600 uppercase tracking-wider block mb-2 flex items-center gap-1.5">
+                                            <i data-lucide="check" class="w-4.5 h-4.5 bg-emerald-50 p-0.5 rounded"></i> Điểm mạnh phát hiện (Strengths):
+                                        </span>
+                                        <ul class="space-y-1.5" id="sim-cv-strengths"></ul>
+                                    </div>
+                                    <hr class="border-slate-100">
+                                    <div>
+                                        <span class="text-xs font-extrabold text-rose-500 uppercase tracking-wider block mb-2 flex items-center gap-1.5">
+                                            <i data-lucide="x" class="w-4.5 h-4.5 bg-rose-50 p-0.5 rounded"></i> Điểm yếu cần khắc phục (Weaknesses):
+                                        </span>
+                                        <ul class="space-y-1.5" id="sim-cv-weaknesses"></ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                            <h4 class="text-base font-extrabold text-slate-850 flex items-center gap-2 border-b border-slate-100 pb-3">
+                                <i data-lucide="target" class="w-5 h-5 text-indigo-650"></i> Dự Đoán Tỷ Lệ Nhận Cuộc Gọi Phỏng Vấn (Callback Probability)
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1" id="sim-callback-rates-container"></div>
+                        </div>
+
+                        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                            <h4 class="text-base font-extrabold text-slate-850 flex items-center gap-2 border-b border-slate-100 pb-3">
+                                <i data-lucide="lightbulb" class="w-5 h-5 text-emerald-500"></i> Khuyến Nghị Vàng Để Nâng Tầm CV Lên 90%+
+                            </h4>
+                            <ul class="space-y-3" id="sim-cv-improvements"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Mock Interview Simulation Panel -->
+                    <div class="space-y-6">
+                        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden flex flex-col justify-between h-full min-h-[550px]">
+                            <!-- Header of Interview Simulator -->
+                            <div class="p-4 bg-gradient-to-r from-[#0066cc] to-indigo-600 text-white flex items-center gap-3 shadow-md">
+                                <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center shadow-inner">
+                                    <i data-lucide="mic" class="w-5 h-5 text-white animate-pulse"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[9px] font-bold text-brand-200 uppercase tracking-wider block font-mono">Giai đoạn 2</span>
+                                    <h4 class="text-sm font-black">🎤 Phòng Phỏng Vấn Ảo 1:1</h4>
+                                </div>
+                            </div>
+
+                            <!-- Setup & Launch Panel -->
+                            <div id="sim-interview-launch-state" class="p-6 flex-1 flex flex-col items-center justify-center text-center space-y-4">
+                                <div class="w-16 h-16 bg-brand-50 text-brand-600 rounded-full flex items-center justify-center shadow-sm">
+                                    <i data-lucide="user-check" class="w-8 h-8"></i>
+                                </div>
+                                <h5 class="text-sm font-bold text-slate-855">CV của bạn đủ điều kiện vào phỏng vấn!</h5>
+                                <p class="text-xs text-slate-450 leading-relaxed max-w-xs mx-auto font-medium">Trải nghiệm đối thoại trực diện. AI trong vai Tech Lead sẽ đặt câu hỏi nghiệp vụ và chấm điểm trực tiếp câu trả lời của bạn.</p>
+                                <button onclick="startInterviewMockSession()" class="px-5 py-3 bg-[#0066cc] hover:bg-[#0052a3] text-white text-xs font-bold rounded-xl transition-all shadow-md transform active:scale-95 flex items-center gap-1.5 hover:-translate-y-0.5">
+                                    <i data-lucide="video" class="w-4 h-4"></i> Bắt đầu phỏng vấn ngay
+                                </button>
+                            </div>
+
+                            <!-- Interactive Live Panel -->
+                            <div id="sim-interview-active-state" class="hidden flex-1 flex flex-col p-4 space-y-4 overflow-y-auto">
+                                <div class="p-3 bg-slate-50 border border-slate-100 rounded-xl flex items-center gap-3 shadow-sm">
+                                    <div class="relative">
+                                        <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-650 font-bold border-2 border-brand-500">HR</div>
+                                        <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></span>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-extrabold text-slate-800" id="sim-interviewer-name">Mr. Minh Quân - Tech Lead</p>
+                                        <p class="text-[9px] text-slate-400 font-semibold flex items-center gap-1"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span> Đang trực tuyến</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex-1 space-y-3 overflow-y-auto max-h-[300px] text-xs" id="sim-interview-conversation-log"></div>
+
+                                <div class="space-y-2 pt-2 border-t border-slate-100">
+                                    <div class="flex items-center justify-between text-[10px]">
+                                        <span class="font-bold text-slate-450 uppercase font-mono">Câu trả lời của bạn:</span>
+                                        <span class="text-[#0066cc] font-extrabold" id="sim-interview-step-counter">Vòng 1 / 3</span>
+                                    </div>
+                                    <textarea id="sim-interview-user-input" rows="3" placeholder="Nhập câu trả lời chi tiết của bạn tại đây để AI chấm điểm..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-brand-600 focus:bg-white transition-all resize-none font-medium leading-relaxed"></textarea>
+                                    
+                                    <div class="flex gap-2">
+                                        <button id="sim-btn-submit-answer" onclick="submitInterviewAnswer()" class="flex-1 py-3 bg-[#0066cc] hover:bg-brand-700 text-white font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm shadow-blue-100">
+                                            <i data-lucide="send" class="w-3.5 h-3.5"></i> Gửi câu trả lời
+                                        </button>
+                                        <button id="sim-btn-next-question" onclick="advanceToNextInterviewQuestion()" class="hidden flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm shadow-emerald-100">
+                                            Tiếp tục <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================== SCREEN 4: ROADMAP ================== -->
+        <div id="screen-roadmap" class="hidden space-y-6">
+            <div class="border-b border-slate-100 pb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Lộ Trình Đào Tạo Cá Nhân Hóa</h2>
+                    <p class="text-slate-500 text-sm mt-1">Lộ trình học tập chi tiết được AI Supitv phác thảo dựa chính xác trên mục tiêu học tập và kỹ năng hiện tại.</p>
+                </div>
+                <button onclick="generateRoadmap()" class="px-5 py-3 bg-[#0066cc] hover:bg-[#0052a3] text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 transform active:scale-95 flex-shrink-0 self-start md:self-auto hover:-translate-y-0.5">
+                    <i data-lucide="cpu" class="w-5 h-5 animate-spin-slow"></i> Thiết Kế Lộ Trình Mới (AI)
+                </button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="roadmap-empty" class="bg-white rounded-3xl border border-slate-100 p-12 text-center max-w-xl mx-auto space-y-4 shadow-sm">
+                <div class="w-16 h-16 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mx-auto shadow-sm">
+                    <i data-lucide="map" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-850">Chưa có Lộ trình cá nhân hóa</h3>
+                <p class="text-slate-500 text-sm leading-relaxed max-w-sm mx-auto font-medium">Hãy cập nhật hồ sơ cá nhân và nhấn nút "Thiết Kế Lộ Trình Mới (AI)" bên trên để AI tính toán các bước thăng tiến lý tưởng nhất.</p>
+                <div class="pt-2">
+                    <button onclick="switchTab('profile')" class="px-4 py-2.5 bg-slate-50 hover:bg-slate-100 text-[#0066cc] border border-slate-200 text-sm font-bold rounded-xl transition-colors inline-flex items-center gap-1.5">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i> Cập nhật hồ sơ trước
+                    </button>
+                </div>
+            </div>
+
+            <!-- AI Output Layout -->
+            <div id="roadmap-content" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="space-y-6">
+                    <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                        <div class="w-10 h-10 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center">
+                            <i data-lucide="award" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800" id="roadmap-main-title">Đang tải...</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed font-medium" id="roadmap-main-desc">Mô tả tóm tắt của lộ trình do trí tuệ nhân tạo xây dựng.</p>
+                        <div class="p-3 bg-brand-50 rounded-xl border border-brand-100">
+                            <span class="text-xs font-bold text-brand-700 block uppercase tracking-wider mb-1 font-mono">Mục tiêu cốt lõi:</span>
+                            <span class="text-slate-705 text-xs font-semibold" id="roadmap-main-target">Bắt đầu sự nghiệp suôn sẻ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-8">
+                    <h3 class="text-md font-bold text-slate-850 border-b border-slate-100 pb-3 flex items-center gap-2">
+                        <i data-lucide="list-todo" class="w-5 h-5 text-[#0066cc]"></i> Các giai đoạn phát triển đề xuất
+                    </h3>
+                    <div class="relative pl-6 border-l-2 border-brand-100 space-y-12" id="roadmap-steps-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================== SCREEN 5: JOBS RECOMMENDATIONS ================== -->
+        <div id="screen-jobs" class="hidden space-y-6">
+            <div class="border-b border-slate-100 pb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Việc Làm Đề Xuất Phù Hợp</h2>
+                    <p class="text-slate-500 text-sm mt-1">Trí tuệ nhân tạo Supitv đối chiếu hồ sơ năng lực để chấm điểm độ tương thích và đề xuất danh sách việc làm phong phú (từ 6 đến 8 vị trí) tối ưu nhất.</p>
+                </div>
+                <button onclick="generateJobs()" class="px-5 py-3 bg-[#0066cc] hover:bg-[#0052a3] text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 transform active:scale-95 flex-shrink-0 self-start md:self-auto hover:-translate-y-0.5">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-yellow-300"></i> Gợi Ý Việc Làm Tối Ưu (AI)
+                </button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="jobs-empty" class="bg-white rounded-3xl border border-slate-100 p-12 text-center max-w-xl mx-auto space-y-4 shadow-sm">
+                <div class="w-16 h-16 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mx-auto shadow-sm">
+                    <i data-lucide="briefcase" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-850">Chưa có đề xuất việc làm</h3>
+                <p class="text-slate-500 text-sm leading-relaxed max-w-sm mx-auto font-medium">Hãy cập nhật thông tin cá nhân và nhấn nút "Gợi Ý Việc Làm Tối Ưu (AI)" để AI phân tích và hiển thị danh mục tuyển dụng chuẩn hóa đa dạng.</p>
+                <div class="pt-2">
+                    <button onclick="switchTab('profile')" class="px-4 py-2.5 bg-slate-50 hover:bg-slate-100 text-[#0066cc] border border-slate-200 text-sm font-bold rounded-xl transition-colors inline-flex items-center gap-1.5">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i> Hoàn thiện hồ sơ
+                    </button>
+                </div>
+            </div>
+
+            <!-- AI Jobs List Output & Analyzer -->
+            <div id="jobs-content" class="hidden space-y-6">
+                <div class="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 bg-brand-50 rounded-xl flex items-center justify-center text-brand-650 shadow-sm">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-850">Báo Cáo Phân Tích & So Khớp Hồ Sơ Supitv AI</h3>
+                                <p class="text-slate-400 text-xs mt-0.5 font-medium">So sánh bộ kỹ năng của bạn với nhu cầu tuyển dụng thực tế</p>
+                            </div>
+                        </div>
+                        <span id="overall-readiness-badge" class="px-3 py-1 bg-brand-50 text-brand-700 text-xs font-extrabold rounded-lg uppercase tracking-wide font-mono">Đang tính toán</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="flex flex-col items-center justify-center p-6 bg-slate-50/50 rounded-2xl border border-slate-100 text-center">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-2">Độ phù hợp tổng quan</span>
+                            <div class="relative flex items-center justify-center w-32 h-32">
+                                <svg class="w-full h-full transform -rotate-90">
+                                    <circle cx="64" cy="64" r="52" stroke="#e2e8f0" stroke-width="8" fill="transparent" />
+                                    <circle id="match-circle-progress" cx="64" cy="64" r="52" stroke="#0066cc" stroke-width="8" stroke-dasharray="326.7" stroke-dashoffset="326.7" fill="transparent" class="transition-all duration-1000 ease-out" />
+                                </svg>
+                                <span id="match-score-text" class="absolute text-3xl font-black text-slate-850">0%</span>
+                            </div>
+                            <p class="text-xs text-slate-450 leading-relaxed mt-4 font-medium" id="match-analysis-short">Bổ sung các lỗ hổng kỹ năng để nâng tầm năng lực cạnh tranh tối đa.</p>
+                        </div>
+
+                        <div class="lg:col-span-2 space-y-4">
+                            <div>
+                                <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider block mb-2 flex items-center gap-1.5">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Kỹ năng bạn đã có (Đạt yêu cầu):
+                                </span>
+                                <div id="analysis-matched-skills" class="flex flex-wrap gap-2"></div>
+                            </div>
+                            <hr class="border-slate-100 my-4">
+                            <div>
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider block mb-2 flex items-center gap-1.5">
+                                    <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400"></i> Các kỹ năng còn thiếu bạn cần học thêm:
+                                </span>
+                                <div id="analysis-missing-skills" class="flex flex-wrap gap-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-50/50 border border-indigo-100/80 p-4 rounded-xl space-y-3">
+                        <h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wide flex items-center gap-1.5 font-mono">
+                            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 animate-pulse"></i> Khuyến nghị giải pháp cải thiện năng lực thực chiến:
+                        </h4>
+                        <div id="analysis-improvement-tips" class="text-slate-750 text-sm space-y-2 leading-relaxed"></div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-indigo-50/30 rounded-xl border border-indigo-100/50 text-indigo-900 text-sm font-semibold flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-indigo-600"></i>
+                    Dưới đây là các cơ hội việc làm thực tế đa dạng (6-8 gợi ý) dựa theo tỉnh thành bạn đang sinh sống:
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="jobs-list-container"></div>
+            </div>
+        </div>
+
+        <!-- ================== SCREEN 6: AI CHAT DIRECT ================== -->
+        <div id="screen-chat" class="hidden h-[calc(100vh-13rem)] min-h-[450px]">
+            <div class="bg-white rounded-3xl border border-slate-100 shadow-sm h-full flex flex-col overflow-hidden">
+                <!-- Chat Header -->
+                <div class="p-4 bg-slate-50/50 border-b border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-[#0066cc] rounded-xl flex items-center justify-center text-white shadow-md shadow-blue-200">
+                            <i data-lucide="message-square" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">Trợ Lý Định Hướng Nghề Nghiệp AI</h3>
+                            <p class="text-xs text-[#0066cc] font-semibold">Hỗ trợ 24/7 trực tuyến bởi Supitv AI</p>
+                        </div>
+                    </div>
+                    <button onclick="clearChatHistory()" class="text-xs font-semibold text-red-500 hover:text-red-700 hover:bg-red-50 px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa lịch sử
+                    </button>
+                </div>
+
+                <!-- Chat Messages Screen -->
+                <div class="flex-1 overflow-y-auto p-4 space-y-4" id="chat-messages-container">
+                    <div class="flex gap-3 max-w-[85%]">
+                        <div class="w-8 h-8 rounded-lg bg-slate-100 flex-shrink-0 flex items-center justify-center text-slate-600">
+                            <i data-lucide="bot" class="w-4 h-4"></i>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-100 p-3.5 rounded-r-2xl rounded-bl-2xl text-sm leading-relaxed text-slate-700 font-medium">
+                            Chào bạn! Tôi là Trợ lý Định hướng Supitv AI. Hãy thảo luận với tôi bất kỳ điều gì về:
+                            <ul class="list-disc pl-5 mt-2 space-y-1 text-slate-600 font-semibold">
+                               <li>Cách chỉnh sửa CV ấn tượng</li>
+                               <li>Chuẩn bị phỏng vấn thử thực tế</li>
+                               <li>Cách đàm phán mức lương đầu tay</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Suggested Prompts Bar -->
+                <div class="px-4 py-2 bg-slate-50/30 flex flex-wrap gap-2 border-t border-slate-100 overflow-x-auto whitespace-nowrap scrollbar-none">
+                    <button onclick="sendSuggestedPrompt('Tư vấn giúp mình cách thiết kế một CV lập trình viên thu hút.')" class="px-3 py-1 bg-white border border-slate-200 text-xs rounded-full hover:border-[#0066cc] hover:text-[#0066cc] transition-colors font-medium">Thiết kế CV ấn tượng</button>
+                    <button onclick="sendSuggestedPrompt('Hãy làm người phỏng vấn mình thử cho vị trí Marketing Intern.')" class="px-3 py-1 bg-white border border-slate-200 text-xs rounded-full hover:border-[#0066cc] hover:text-[#0066cc] transition-colors font-medium">Luyện phỏng vấn thử</button>
+                    <button onclick="sendSuggestedPrompt('Chia sẻ cho mình một số mẹo đàm phán lương tốt cho sinh viên mới ra trường.')" class="px-3 py-1 bg-white border border-slate-200 text-xs rounded-full hover:border-[#0066cc] hover:text-[#0066cc] transition-colors font-medium">Mẹo đàm phán lương</button>
+                </div>
+
+                <!-- Input area -->
+                <div class="p-3 bg-white border-t border-slate-150 flex items-center gap-2">
+                    <input type="text" id="chat-input-field" onkeypress="handleChatKeyPress(event)" placeholder="Nhập câu hỏi định hướng của bạn ở đây..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#0066cc] focus:bg-white transition-all font-medium">
+                    <button onclick="sendChatMessage()" class="w-11 h-11 bg-[#0066cc] hover:bg-[#0052a3] text-white flex items-center justify-center rounded-xl shadow-md flex-shrink-0 transition-transform active:scale-95">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- AUTHENTICATION MODAL -->
+    <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5 relative">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-gradient-to-tr from-[#0066cc] to-indigo-500 rounded-2xl flex items-center justify-center text-white mx-auto mb-2 shadow-lg">
+                    <i data-lucide="lock" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-xl font-black text-slate-900" id="auth-modal-title">Đăng Nhập Supitv</h3>
+                <p class="text-xs text-slate-500 font-medium" id="auth-modal-desc">Đồng bộ hồ sơ và việc làm của bạn trực tuyến.</p>
+            </div>
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <!-- Name Field (Only on signup) -->
+                <div id="auth-name-container" class="hidden">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Họ và Tên</label>
+                    <input type="text" id="auth-name" placeholder="Ví dụ: Nguyễn Văn A" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#0066cc] text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-505 uppercase tracking-wider mb-1.5">Tên đăng nhập</label>
+                    <input type="text" required id="auth-username" placeholder="Ví dụ: sinhvien123" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#0066cc] text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-505 uppercase tracking-wider mb-1.5">Mật khẩu</label>
+                    <input type="password" required id="auth-password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#0066cc] text-sm font-semibold">
+                </div>
+                <div class="flex items-center justify-between text-xs font-medium">
+                    <label class="flex items-center gap-1.5 text-slate-650 cursor-pointer">
+                        <input type="checkbox" class="rounded text-[#0066cc] focus:ring-[#0066cc]"> Ghi nhớ tôi
+                    </label>
+                    <a href="#" class="text-[#0066cc] hover:underline font-bold">Quên mật khẩu?</a>
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full py-3 bg-[#0066cc] hover:bg-[#0052a3] text-white font-extrabold rounded-xl shadow-md transition-all text-sm hover:-translate-y-0.5">Xác nhận</button>
+            </form>
+            <div class="text-center">
+                <button id="auth-modal-toggle-btn" onclick="toggleAuthMode()" class="text-xs text-[#0066cc] hover:underline font-bold">Chưa có tài khoản? Đăng ký ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPLY JOB MODAL -->
+    <div id="apply-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 flex flex-col max-h-[90vh] overflow-hidden relative animate-scale-up">
+            <button onclick="closeApplyModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 p-1 hover:bg-slate-100 rounded-lg transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            
+            <div id="apply-modal-form-step" class="space-y-4 overflow-y-auto pr-1 flex-1">
+                <div class="border-b border-slate-100 pb-3 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center shadow-sm">
+                        <i data-lucide="briefcase" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900" id="apply-job-title">Tên Công Việc</h3>
+                        <p class="text-xs text-slate-500 font-bold flex items-center gap-1 mt-0.5">
+                            <i data-lucide="building" class="w-3.5 h-3.5 text-slate-400"></i> <span id="apply-job-company">Tên Công Ty</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Họ và Tên ứng viên</label>
+                            <input type="text" id="apply-name" placeholder="Ví dụ: Nguyễn Văn A" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#0066cc] text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Số điện thoại liên hệ</label>
+                            <input type="tel" id="apply-phone" placeholder="Ví dụ: 0912345678" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#0066cc] text-xs font-semibold">
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-brand-50/50 rounded-xl border border-brand-100/60 space-y-1.5">
+                        <span class="text-[10px] font-bold text-brand-800 uppercase tracking-wider block font-mono">Hồ sơ năng lực đồng bộ:</span>
+                        <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-slate-600 font-semibold">
+                            <div><span class="font-medium text-slate-450">Chuyên ngành:</span> <span id="apply-preview-major" class="text-slate-800">Công nghệ</span></div>
+                            <div><span class="font-medium text-slate-450">Học lực (GPA):</span> <span id="apply-preview-gpa" class="text-slate-800">3.2</span></div>
+                            <div class="col-span-2"><span class="font-medium text-slate-450">Kỹ năng:</span> <span id="apply-preview-skills" class="text-slate-800">React, SQL</span></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Hồ sơ CV đi kèm</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <!-- Option 1: Live Profile -->
+                            <label id="label-cv-ai" class="flex items-center gap-2 p-2.5 rounded-xl border border-brand-250 bg-brand-50/30 cursor-pointer hover:bg-brand-50 transition-colors w-full">
+                                <input type="radio" name="apply-cv-option" value="ai-profile" checked class="text-[#0066cc] focus:ring-[#0066cc]" onchange="toggleCvOption('ai-profile')">
+                                <div>
+                                    <p class="text-xs font-extrabold text-slate-850 flex items-center gap-1"><i data-lucide="sparkles" class="w-3 h-3 text-[#0066cc]"></i> CV AI Supitv</p>
+                                    <p class="text-[9px] text-slate-450 mt-0.5 font-medium leading-none">Tự động kết xuất từ hồ sơ hiện có</p>
+                                </div>
+                            </label>
+                            
+                            <!-- Option 2: Actual File Upload with Trigger Input -->
+                            <div class="relative w-full">
+                                <label id="label-cv-file" class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all h-full w-full">
+                                    <input type="radio" name="apply-cv-option" value="file" class="text-[#0066cc] focus:ring-[#0066cc]" onchange="toggleCvOption('file')">
+                                    <div class="flex-1 min-w-0" onclick="triggerFileInput(event)">
+                                        <p class="text-xs font-bold text-slate-850 flex items-center gap-1">
+                                            <i data-lucide="file-up" class="w-3.5 h-3.5 text-slate-500 flex-shrink-0"></i> 
+                                            <span id="cv-file-display-name" class="truncate">Tải tệp lên</span>
+                                        </p>
+                                        <p id="cv-file-display-desc" class="text-[9px] text-slate-400 mt-0.5 font-medium leading-none truncate">PDF, DOCX tối đa 10MB</p>
+                                    </div>
+                                </label>
+                                <!-- Secret actual file input -->
+                                <input type="file" id="apply-cv-file-input" accept=".pdf,.docx,.doc" class="hidden" onchange="handleCvFileSelection(event)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Thư tự giới thiệu (Cover Letter)</label>
+                            <button onclick="generateInstantCoverLetter()" class="text-[9px] font-extrabold text-[#0066cc] hover:underline flex items-center gap-0.5">
+                                <i data-lucide="wand-2" class="w-3 h-3 text-brand-600 animate-pulse"></i> AI Viết mẫu nhanh
+                            </button>
+                        </div>
+                        <textarea id="apply-coverletter" rows="4" placeholder="Viết một đoạn ngắn giới thiệu bản thân, lý do bạn mong muốn làm việc tại công ty..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#0066cc] text-xs resize-none font-medium leading-relaxed"></textarea>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex gap-2">
+                    <button onclick="closeApplyModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-colors">Hủy bỏ</button>
+                    <button onclick="submitApplicationAction()" class="flex-1 py-2.5 bg-[#0066cc] hover:bg-[#0052a3] text-white font-extrabold rounded-xl text-xs transition-all shadow-md transform active:scale-95">Gửi Hồ Sơ Ứng Tuyển</button>
+                </div>
+            </div>
+
+            <div id="apply-modal-success-step" class="hidden space-y-6 py-4 flex-1 overflow-y-auto pr-1 text-center">
+                <div class="w-16 h-16 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto shadow-md">
+                    <i data-lucide="check-circle" class="w-10 h-10 animate-bounce"></i>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-lg font-extrabold text-slate-900">Nộp Hồ Sơ Thành Công!</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed max-w-sm mx-auto font-medium">Supitv Career AI đã gửi thông tin đến nhà tuyển dụng. Quá trình theo dõi hồ sơ đã được thiết lập.</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 max-w-md mx-auto space-y-4">
+                    <p class="text-xs font-bold text-slate-550 text-left uppercase tracking-wider flex items-center gap-1 font-mono">
+                        <i data-lucide="activity" class="w-3.5 h-3.5 text-brand-550"></i> Tiến độ ứng tuyển:
+                    </p>
+                    
+                    <div class="relative pl-5 border-l-2 border-brand-100 text-left space-y-5">
+                        <div class="relative">
+                            <div class="absolute -left-[26px] top-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white shadow"></div>
+                            <p class="text-xs font-bold text-slate-800">Hồ sơ đã gửi thành công</p>
+                            <p class="text-[10px] text-slate-500">Vừa xong - Đã nhận bởi bộ phận nhân sự.</p>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute -left-[26px] top-0.5 w-3 h-3 rounded-full bg-brand-500 border-2 border-white shadow-md animate-ping"></div>
+                            <div class="absolute -left-[26px] top-0.5 w-3 h-3 rounded-full bg-brand-500 border-2 border-white shadow-md"></div>
+                            <p class="text-xs font-bold text-brand-650">Đang xét duyệt điều kiện sơ khởi</p>
+                            <p class="text-[10px] text-slate-500">Ước tính: Hoàn tất sau 1 - 2 ngày làm việc.</p>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute -left-[26px] top-0.5 w-3 h-3 rounded-full bg-slate-200 border-2 border-white"></div>
+                            <p class="text-xs font-bold text-slate-400">Lên lịch phỏng vấn thực tế</p>
+                            <p class="text-[10px] text-slate-400">Đang chờ xét duyệt hồ sơ sơ bộ.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-brand-50/50 rounded-xl border border-brand-100 max-w-md mx-auto text-left flex items-start gap-2.5">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-brand-600 mt-0.5 flex-shrink-0"></i>
+                    <div>
+                        <p class="text-xs font-bold text-brand-800">Lời khuyên chuẩn bị cho bạn:</p>
+                        <p class="text-[11px] text-slate-600 leading-relaxed mt-0.5">Trong khi đợi HR liên hệ, hãy sang tab <strong class="text-[#0066cc]">Trợ lý AI</strong> gửi lệnh <strong class="font-semibold text-slate-800">"Luyện phỏng vấn thử"</strong> để rèn luyện khả năng, nâng cao cơ hội đỗ tới 85%!</p>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button onclick="closeApplyModal()" class="w-full max-w-xs py-2.5 bg-[#0066cc] hover:bg-brand-700 text-white font-bold rounded-xl text-xs transition-colors shadow-md">Đóng giao diện</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODERN SYSTEM-WIDE AI THINKING LOADER -->
+    <div id="ai-thinking-overlay" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center p-4 hidden">
+        <div class="relative flex items-center justify-center w-56 h-56">
+            <div class="absolute inset-0 rounded-full bg-brand-500/10 animate-ping duration-1000 pointer-events-none"></div>
+            <div class="absolute inset-4 rounded-full bg-brand-600/20 animate-pulse duration-1000 pointer-events-none"></div>
+            <div class="absolute w-24 h-24 rounded-full bg-gradient-to-tr from-[#0066cc] to-indigo-555 flex items-center justify-center shadow-lg animate-bounce pointer-events-none">
+                <i data-lucide="sparkles" class="w-10 h-10 text-white animate-pulse"></i>
+            </div>
+            <div class="absolute w-full h-full border-2 border-brand-400/30 rounded-full animate-spin [animation-duration:6s] pointer-events-none">
+                <div class="absolute top-0 left-1/2 -ml-2 w-4 h-4 bg-emerald-400 rounded-full shadow-lg"></div>
+            </div>
+            <div class="absolute w-[80%] h-[80%] border border-dashed border-indigo-400/40 rounded-full animate-spin [animation-duration:10s] [animation-direction:reverse] pointer-events-none">
+                <div class="absolute bottom-0 right-1/2 -mr-1.5 w-3 h-3 bg-brand-300 rounded-full shadow-lg"></div>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center max-w-sm space-y-3 pointer-events-none">
+            <h3 class="text-lg font-bold text-white tracking-wide font-mono">Trí Tuệ Nhân Tạo Supitv</h3>
+            <p id="ai-thinking-status" class="text-slate-400 text-xs italic tracking-wide">Đang phân tích định vị năng lực...</p>
+            <div class="flex justify-center gap-1">
+                <span class="w-2 h-2 bg-brand-500 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                <span class="w-2 h-2 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                <span class="w-2 h-2 bg-emerald-500 rounded-full animate-bounce"></span>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- JAVASCRIPT SYSTEM CODE -->
+    <script>
+        // Setup direct secure API key (Gemini Endpoint)
+        const apiKey = "AQ.Ab8RN6Ix1SdH81VO0j_eIYlMefdJPEIrAGuq--Snj6LSe9IBYQ"; 
+
+        // State Store
+        const appState = {
+            activeTab: 'dashboard',
+            isLoggedIn: false,
+            currentUser: null,
+            profile: {
+                location: 'Hà Nội',
+                edu: 'Sinh viên năm cuối / Sắp tốt nghiệp',
+                major: '',
+                gpa: '',
+                skills: '',
+                strengths: '',
+                weaknesses: '',
+                interests: '',
+                target: ''
+            },
+            roadmap: null,
+            jobs: null,
+            chatHistory: [],
+            currentApplyingJob: null,
+            uploadedCvFile: null, // Holds actual uploaded file information
+            
+            // SIMULATOR STATE
+            simulator: {
+                targetPosition: 'Frontend Intern',
+                cvScore: 0,
+                strengths: [],
+                weaknesses: [],
+                improvements: [],
+                callbackRates: [],
+                interviewSession: {
+                    active: false,
+                    step: 1,
+                    totalSteps: 3,
+                    conversationLog: [], 
+                    currentQuestion: '',
+                    isWaitingForNext: false
+                }
+            }
+        };
+
+        // 64 Vietnamese provinces
+        const provinces = [
+            "Hà Nội", "TP. Hồ Chí Minh", "Đà Nẵng", "Bình Dương", "Đồng Nai", "Hải Phòng", "Cần Thơ",
+            "An Giang", "Bà Rịa - Vũng Tàu", "Bắc Giang", "Bắc Kạn", "Bạc Liêu", "Bắc Ninh", "Bến Tre",
+            "Bình Định", "Bình Phước", "Bình Thuận", "Cà Mau", "Cao Bằng", "Đắk Lắk", "Đắk Nông",
+            "Điện Biên", "Đồng Tháp", "Gia Lai", "Hà Giang", "Hà Nam", "Hà Tĩnh", "Hải Dương",
+            "Hậu Giang", "Hòa Bình", "Hưng Yên", "Khánh Hòa", "Kiên Giang", "Kon Tum", "Lai Châu",
+            "Lâm Đồng", "Lạng Sơn", "Lào Cai", "Long An", "Nam Định", "Nghệ An", "Ninh Bình",
+            "Ninh Thuận", "Phú Thọ", "Phú Yên", "Quảng Bình", "Quảng Nam", "Quảng Ngãi", "Quảng Ninh",
+            "Quảng Trị", "Sóc Trăng", "Sơn La", "Tây Ninh", "Thái Bình", "Thái Nguyên", "Thanh Hóa",
+            "Thừa Thiên Huế", "Tiền Giang", "Trà Vinh", "Tuyên Quang", "Vĩnh Long", "Vĩnh Phúc", "Yên Bái",
+            "Khác / Work from Home"
+        ];
+
+        // Quick suggestions definitions
+        const suggestedSkills = ["React", "SQL", "Tiếng Anh giao tiếp", "Excel nâng cao", "Python", "UX/UI Design", "Canva", "Chạy ads", "Nghiên cứu thị trường"];
+
+        window.onload = function() {
+            populateProvinces();
+            lucide.createIcons();
+            loadProfileFromLocal();
+            renderQuickSkills();
+            updateProfileCompleteness();
+            
+            // Initialize Default admin user if not present
+            let registeredUsers = JSON.parse(localStorage.getItem('career_ai_registered_users') || '[]');
+            const hasAdmin = registeredUsers.some(u => u.username === 'admin');
+            if (!hasAdmin) {
+                registeredUsers.push({ username: 'admin', password: 'admin', name: 'Quản trị viên' });
+                localStorage.setItem('career_ai_registered_users', JSON.stringify(registeredUsers));
+            }
+
+            const localUser = localStorage.getItem('career_ai_user');
+            if (localUser) {
+                appState.isLoggedIn = true;
+                appState.currentUser = JSON.parse(localUser);
+                updateAuthUI();
+            }
+
+            const localRoadmap = localStorage.getItem('career_ai_roadmap');
+            if (localRoadmap) {
+                appState.roadmap = JSON.parse(localRoadmap);
+                renderRoadmapUI();
+            }
+
+            const localJobs = localStorage.getItem('career_ai_jobs');
+            if (localJobs) {
+                appState.jobs = JSON.parse(localJobs);
+                renderJobsUI();
+            }
+
+            const localChat = localStorage.getItem('career_ai_chat');
+            if (localChat) {
+                appState.chatHistory = JSON.parse(localChat);
+                renderChatHistoryUI();
+            }
+
+            const positionRadios = document.querySelectorAll('input[name="sim-position"]');
+            positionRadios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    appState.simulator.targetPosition = e.target.value;
+                    positionRadios.forEach(r => {
+                        r.closest('label').className = "flex items-center gap-3.5 p-4 rounded-2xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all";
+                    });
+                    e.target.closest('label').className = "flex items-center gap-3.5 p-4 rounded-2xl border border-brand-250 bg-brand-50/30 cursor-pointer hover:bg-brand-50 transition-all shadow-sm shadow-blue-50/50";
+                });
+            });
+        }
+
+        function populateProvinces() {
+            const select = document.getElementById('input-location');
+            if (!select) return;
+            select.innerHTML = '';
+            provinces.forEach(prov => {
+                const opt = document.createElement('option');
+                opt.value = prov;
+                opt.textContent = prov;
+                select.appendChild(opt);
+            });
+        }
+
+        // Display Custom Popups
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIconBg = document.getElementById('toast-icon-bg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMessage.textContent = message;
+
+            if (type === 'success') {
+                toastIconBg.className = "inline-flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-100 text-emerald-500 shadow-sm";
+                toastIcon.setAttribute('data-lucide', 'check');
+                toastIcon.className = "w-5 h-5 text-emerald-500";
+            } else if (type === 'error') {
+                toastIconBg.className = "inline-flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-xl bg-red-100 text-red-500 shadow-sm";
+                toastIcon.setAttribute('data-lucide', 'alert-circle');
+                toastIcon.className = "w-5 h-5 text-red-500";
+            } else {
+                toastIconBg.className = "inline-flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-xl bg-blue-100 text-blue-500 shadow-sm";
+                toastIcon.setAttribute('data-lucide', 'info');
+                toastIcon.className = "w-5 h-5 text-blue-500";
+            }
+
+            lucide.createIcons();
+            toast.classList.remove('translate-y-[-150%]');
+            toast.classList.add('translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0');
+                toast.classList.add('translate-y-[-150%]');
+            }, 3500);
+        }
+
+        // Toggle Tabs SPA Style
+        function switchTab(tabId) {
+            appState.activeTab = tabId;
+
+            const screens = ['dashboard', 'profile', 'simulator', 'roadmap', 'jobs', 'chat'];
+            screens.forEach(screen => {
+                const screenEl = document.getElementById(`screen-${screen}`);
+                if (screenEl) screenEl.classList.add('hidden');
+                
+                // Reset desktop nav style
+                const navBtn = document.getElementById(`nav-${screen}`);
+                if (navBtn) {
+                    navBtn.className = "px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-all duration-200 flex items-center gap-2";
+                }
+
+                // Reset mobile nav style
+                const mNavBtn = document.getElementById(`mobile-nav-${screen}`);
+                if (mNavBtn) {
+                    mNavBtn.className = "flex flex-col items-center gap-1 text-slate-400 hover:text-[#0066cc]";
+                }
+            });
+
+            // Show active screen
+            const activeScreenEl = document.getElementById(`screen-${tabId === 'simulator' ? 'simulator' : tabId}`);
+            if (activeScreenEl) activeScreenEl.classList.remove('hidden');
+
+            // Set Active Desktop style
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 text-[#0066cc] bg-[#f0f7ff] flex items-center gap-2 shadow-sm shadow-blue-50";
+            }
+
+            // Set Active Mobile style
+            const mActiveBtn = document.getElementById(`mobile-nav-${tabId}`);
+            if (mActiveBtn) {
+                mActiveBtn.className = "flex flex-col items-center gap-1 text-[#0066cc] font-semibold";
+            }
+            
+            // Extra refresh for layout elements
+            lucide.createIcons();
+        }
+
+        // Build Custom Quick Chips
+        function renderQuickSkills() {
+            const container = document.getElementById('quick-skills');
+            container.innerHTML = '<span class="text-[10px] text-slate-400 self-center font-bold">Chọn nhanh gợi ý:</span>';
+            
+            suggestedSkills.forEach(skill => {
+                const button = document.createElement('button');
+                button.type = "button";
+                button.className = "px-2.5 py-1 bg-slate-100 hover:bg-brand-100 hover:text-[#0066cc] text-slate-600 text-[10px] rounded-lg font-bold transition-all hover:scale-105 active:scale-95";
+                button.textContent = `+ ${skill}`;
+                button.onclick = () => {
+                    const skillInput = document.getElementById('input-skills');
+                    let currentVal = skillInput.value.trim();
+                    if (currentVal) {
+                        const existing = currentVal.split(',').map(s => s.trim());
+                        if (!existing.includes(skill)) {
+                            skillInput.value = currentVal + `, ${skill}`;
+                        }
+                    } else {
+                        skillInput.value = skill;
+                    }
+                    updateProfileCompleteness();
+                };
+                container.appendChild(button);
+            });
+        }
+
+        // Profile Local Storage Helpers
+        function loadProfileFromLocal() {
+            const localData = localStorage.getItem('career_ai_profile');
+            if (localData) {
+                appState.profile = JSON.parse(localData);
+            }
+            
+            document.getElementById('input-location').value = appState.profile.location || 'Hà Nội';
+            document.getElementById('input-edu').value = appState.profile.edu || 'Sinh viên năm cuối / Sắp tốt nghiệp';
+            document.getElementById('input-major').value = appState.profile.major || '';
+            document.getElementById('input-gpa').value = appState.profile.gpa || '';
+            document.getElementById('input-skills').value = appState.profile.skills || '';
+            document.getElementById('input-strengths').value = appState.profile.strengths || '';
+            document.getElementById('input-weaknesses').value = appState.profile.weaknesses || '';
+            document.getElementById('input-interests').value = appState.profile.interests || '';
+            document.getElementById('input-target').value = appState.profile.target || '';
+        }
+
+        function handleSaveProfile(event) {
+            event.preventDefault();
+            
+            appState.profile = {
+                location: document.getElementById('input-location').value,
+                edu: document.getElementById('input-edu').value,
+                major: document.getElementById('input-major').value,
+                gpa: document.getElementById('input-gpa').value,
+                skills: document.getElementById('input-skills').value,
+                strengths: document.getElementById('input-strengths').value,
+                weaknesses: document.getElementById('input-weaknesses').value,
+                interests: document.getElementById('input-interests').value,
+                target: document.getElementById('input-target').value,
+            };
+
+            localStorage.setItem('career_ai_profile', JSON.stringify(appState.profile));
+            showToast("Hồ sơ năng lực Supitv của bạn đã được cập nhật thành công!", "success");
+            updateProfileCompleteness();
+            switchTab('dashboard');
+        }
+
+        function updateProfileCompleteness() {
+            let fieldsFilled = 0;
+            const totalFields = 9;
+
+            const fields = [
+                appState.profile.location,
+                appState.profile.edu,
+                appState.profile.major,
+                appState.profile.gpa,
+                appState.profile.skills,
+                appState.profile.strengths,
+                appState.profile.weaknesses,
+                appState.profile.interests,
+                appState.profile.target
+            ];
+
+            fields.forEach(f => {
+                if (f && f.trim() !== '') fieldsFilled++;
+            });
+
+            const percent = Math.round((fieldsFilled / totalFields) * 100);
+            
+            const progressText = document.getElementById('profile-progress-text');
+            const progressBar = document.getElementById('profile-progress-bar');
+            const statusWidget = document.getElementById('profile-widget-status');
+
+            if (progressText && progressBar) {
+                progressText.textContent = `${percent}% Hoàn tất`;
+                progressBar.style.width = `${percent}%`;
+            }
+
+            if (statusWidget) {
+                if (percent === 100) {
+                    statusWidget.innerHTML = "<span class='text-emerald-600 font-bold'>Đầy đủ tuyệt vời!</span> Hệ thống đã sẵn sàng tìm việc và xây dựng lộ trình học cho bạn.";
+                } else if (percent > 50) {
+                    statusWidget.innerHTML = "Thông tin khá đầy đủ. Tuy nhiên cập nhật thêm các thông tin thiếu để kết quả AI chính xác hơn.";
+                } else {
+                    statusWidget.innerHTML = "Hồ sơ Supitv của bạn còn sơ sài. Hãy bổ sung để AI có thể phân tích định vị bạn tốt nhất.";
+                }
+            }
+        }
+
+        // ================== GEMINI 2.5 API INTEGRATION (WITH EXPONENTIAL BACKOFF) ==================
+        async function fetchGeminiWithBackoff(systemPrompt, userQuery, maxRetries = 5) {
+            const activeApiKey = apiKey;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${activeApiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        const textResult = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (textResult) return textResult;
+                    }
+                } catch (e) {
+                    // Silent catch for retry cycle
+                }
+
+                const delay = Math.pow(2, i) * 1000;
+                await new Promise(resolve => setTimeout(resolve, delay));
+            }
+            
+            return getLocalChatFallback(userQuery);
+        }
+
+        async function fetchStructuredGeminiWithBackoff(systemPrompt, userQuery, responseSchema, maxRetries = 5) {
+            const activeApiKey = apiKey;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${activeApiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: responseSchema
+                }
+            };
+
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (resultText) return JSON.parse(resultText);
+                    }
+                } catch (e) {
+                    // Silent catch
+                }
+
+                const delay = Math.pow(2, i) * 1000;
+                await new Promise(resolve => setTimeout(resolve, delay));
+            }
+            
+            return getLocalStructuredFallback(responseSchema);
+        }
+
+        function getLocalChatFallback(query) {
+            const q = query.toLowerCase().trim();
+            const profile = appState.profile;
+            const major = profile.major ? profile.major.trim() : "ngành học của bạn";
+            const target = profile.target ? profile.target.trim() : "vị trí mong muốn";
+            const location = profile.location || "các thành phố lớn";
+            const skills = profile.skills ? profile.skills.split(',').map(s => s.trim()).filter(Boolean) : [];
+            const formatList = (arr, emptyMsg) => arr.length ? arr.map(item => `• ${item}`).join('\n') : `• ${emptyMsg}`;
+
+            return `### Chiến lược đột phá sự nghiệp cho tân cử nhân ngành **${major}**! 🎓\n\nBước chân vào thị trường tuyển dụng thực tế với mục tiêu chinh phục vị trí **${target}** là một hướng đi vô cùng hứa hẹn. Lộ trình hành động cho bạn:\n\n1. **Tối ưu CV & Portfolio**:\n   Đưa các kỹ năng bạn đang sở hữu:\n   ${formatList(skills, "Cần bổ sung thêm kỹ năng chuyên môn")}\n   Lên trang đầu của CV kèm các dự án thực tế xuất sắc.\n\n2. **Khắc phục điểm yếu**:\n   Hồ sơ ghi nhận điểm yếu: *${profile.weaknesses || "Chưa xác định rõ"}*. Hãy rèn luyện thêm thông qua mục phỏng vấn giả lập của Supitv.\n\n3. **Tận dụng điểm mạnh**:\n   Tận dụng triệt để: *${profile.strengths || "Chưa xác định"}* làm điểm nhấn giao tiếp.\n\n**Lời khuyên:** Hãy bắt đầu nộp đơn ứng tuyển các vị trí **Internship** hoặc **Junior** tại **${location}** ngay hôm nay!`;
+        }
+
+        function getLocalStructuredFallback(schema) {
+            const major = appState.profile.major || "Chuyên ngành chính";
+            const target = appState.profile.target || "Công việc mục tiêu";
+            const loc = appState.profile.location || "Hà Nội";
+
+            if (schema.properties.steps) {
+                return {
+                    title: `Lộ trình phát triển toàn diện ${target}`,
+                    description: `Lộ trình nâng cấp kỹ năng dựa trên nền tảng chuyên ngành ${major} dành cho học viên mới khởi điểm hành trình sự nghiệp.`,
+                    steps: [
+                        {
+                            phase: "Giai đoạn 1",
+                            title: "Củng cố kiến thức nền tảng vững vàng",
+                            duration: "Tháng 1",
+                            skills: ["Kỹ năng cốt lõi", "Công cụ cơ bản"],
+                            action_items: [
+                                "Ôn tập lý thuyết chuyên ngành chính quy",
+                                "Thực hành xây dựng 2-3 bài tập nhỏ độc lập"
+                            ],
+                            resources: ["Khóa học Udemy căn bản", "Sách chuyên ngành phổ biến"]
+                        },
+                        {
+                            phase: "Giai đoạn 2",
+                            title: "Triển khai dự án thực tế & Portfolio",
+                            duration: "Tháng 2",
+                            skills: ["Làm việc nhóm", "Quản lý mã nguồn"],
+                            action_items: [
+                                "Thiết kế một dự án thực hành mang tính tổng hợp cá nhân",
+                                "Đóng gói mã nguồn lên GitHub"
+                            ],
+                            resources: ["Tài liệu hướng dẫn thực hành nâng cao"]
+                        }
+                    ]
+                };
+            } else if (schema.properties.jobs) {
+                return {
+                    jobs: [
+                        {
+                            title: `${target || 'Chuyên viên'} Thực tập sinh (Internship)`,
+                            company: "Tập đoàn Công nghệ & Giải pháp Việt Nam (FPT/Viettel Vendor)",
+                            location: loc,
+                            match_score: 92,
+                            salary_range: "8.5M - 12M VND",
+                            description: "Tham gia trực tiếp vào các dự án sản phẩm thực tế của công ty dưới sự dẫn dắt của các Senior giàu kinh nghiệm.",
+                            skills_needed: [appState.profile.skills ? appState.profile.skills.split(',')[0] : "Kỹ năng chuyên môn", "Giao tiếp", "Tinh thần chủ động"],
+                            why_match: `Vị trí này hoàn toàn phù hợp với mục tiêu ứng tuyển là ${target || 'Chuyên viên'} của bạn và có lộ trình đào tạo hỗ trợ tối đa cho sinh viên mới ra trường.`
+                        },
+                        {
+                            title: `Junior ${target || 'Nhân viên'} Vận Hành`,
+                            company: "Công ty Liên doanh Sản xuất Quốc tế SMT",
+                            location: loc,
+                            match_score: 85,
+                            salary_range: "9.5M - 14M VND",
+                            description: "Phối hợp cùng các phòng ban nghiên cứu, vận hành hệ thống máy, kiểm soát tiến độ định kỳ và báo cáo hiệu suất sản lượng.",
+                            skills_needed: ["Kiến thức chuyên môn", "Giải quyết vấn đề", "Tự học tốt", "Làm việc nhóm"],
+                            why_match: `Yêu cầu tuyển dụng nhấn mạnh khả năng tự học nhanh và tương thích với thông tin địa điểm sinh sống tại ${loc}.`
+                        }
+                    ]
+                };
+            } else if (schema.properties.score) {
+                return {
+                    score: 75,
+                    strengths: ["Nắm bắt tốt các kỹ năng thực hành cơ bản", "Học lực ổn định"],
+                    weaknesses: ["Chưa có nhiều kinh nghiệm dự án thực tế cọ xát"],
+                    callback_rates: [{ role: target || "Intern", rate: 80 }],
+                    improvements: ["Bổ sung thêm 1 dự án tổng hợp vào CV", "Tập viết cover letter ấn tượng"],
+                    first_question: "Hãy giới thiệu bản thân và giải thích tại sao bạn phù hợp với vị trí này?"
+                };
+            } else if (schema.properties.grade) {
+                return {
+                    grade: 8,
+                    feedback: "Câu trả lời lý thuyết khá tốt, tuy nhiên cần gắn liền với các ví dụ thực tiễn bạn đã triển khai để tăng thuyết phục.",
+                    next_question: "Nếu có sự bất đồng ý kiến trong nhóm thực hiện dự án, bạn sẽ xử lý thế nào?"
+                };
+            }
+        }
+
+        // ================== FEATURE 3: ROADMAP GENERATION ==================
+        async function generateRoadmap() {
+            if (!appState.profile.major || !appState.profile.skills) {
+                showToast("Vui lòng cập nhật Chuyên ngành và Kỹ năng ở tab Hồ sơ để AI thiết lập lộ trình học tập!", "error");
+                switchTab('profile');
+                return;
+            }
+
+            const thinkingStatuses = [
+                "Đang phân tích chuyên ngành...",
+                "Đang tính toán các kỹ năng còn khuyết...",
+                "Đang kiến tạo lộ trình học tập tối ưu..."
+            ];
+            
+            let statusIdx = 0;
+            showAIThinking(thinkingStatuses[statusIdx]);
+            const statusInterval = setInterval(() => {
+                statusIdx = (statusIdx + 1) % thinkingStatuses.length;
+                const statusTxt = document.getElementById('ai-thinking-status');
+                if (statusTxt) statusTxt.textContent = thinkingStatuses[statusIdx];
+            }, 2000);
+
+            const systemPrompt = "Bạn là một Cố vấn học tập và phân tích lộ trình chuyên nghiệp tại Việt Nam. Hãy xây dựng lộ trình học tập, đào tạo thực tiễn bằng tiếng Việt dựa theo thông tin sinh viên cung cấp.";
+            
+            const userQuery = `Dưới đây là thông tin sinh viên của tôi:
+                - Chuyên ngành: ${appState.profile.major}
+                - Trình độ hiện tại: ${appState.profile.edu} (GPA: ${appState.profile.gpa})
+                - Kỹ năng hiện có: ${appState.profile.skills}
+                - Vị trí công việc mong muốn: ${appState.profile.target}
+                Hãy tạo lộ trình học tập cụ thể gồm 3 đến 4 giai đoạn logic trong vòng 3 tháng tới.`;
+
+            const roadmapSchema = {
+                type: "OBJECT",
+                properties: {
+                    title: { type: "STRING" },
+                    description: { type: "STRING" },
+                    steps: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                phase: { type: "STRING" },
+                                title: { type: "STRING" },
+                                duration: { type: "STRING" },
+                                skills: { type: "ARRAY", items: { type: "STRING" } },
+                                action_items: { type: "ARRAY", items: { type: "STRING" } },
+                                resources: { type: "ARRAY", items: { type: "STRING" } }
+                            },
+                            required: ["phase", "title", "duration", "skills", "action_items", "resources"]
+                        }
+                    }
+                },
+                required: ["title", "description", "steps"]
+            };
+
+            try {
+                const responseJSON = await fetchStructuredGeminiWithBackoff(systemPrompt, userQuery, roadmapSchema);
+                appState.roadmap = responseJSON;
+                localStorage.setItem('career_ai_roadmap', JSON.stringify(responseJSON));
+                renderRoadmapUI();
+                showToast("Bản đồ lộ trình học tập cá nhân hóa của bạn đã hoàn tất!", "success");
+            } catch (error) {
+                showToast("Lỗi khi kết nối hoặc phân tích dữ liệu AI: " + error.message, "error");
+            } finally {
+                clearInterval(statusInterval);
+                hideAIThinking();
+            }
+        }
+
+        function renderRoadmapUI() {
+            if (!appState.roadmap) return;
+
+            document.getElementById('roadmap-empty').classList.add('hidden');
+            document.getElementById('roadmap-content').classList.remove('hidden');
+
+            document.getElementById('roadmap-main-title').textContent = appState.roadmap.title;
+            document.getElementById('roadmap-main-desc').textContent = appState.roadmap.description;
+            document.getElementById('roadmap-main-target').textContent = appState.profile.target || "Sinh viên định hướng";
+
+            const container = document.getElementById('roadmap-steps-container');
+            container.innerHTML = '';
+
+            appState.roadmap.steps.forEach((step, index) => {
+                const stepElem = document.createElement('div');
+                stepElem.className = "relative group";
+                
+                const skillsHtml = step.skills.map(skill => 
+                    `<span class="px-2.5 py-0.5 bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold rounded-full">${skill}</span>`
+                ).join('');
+
+                const actionsHtml = step.action_items.map(item => 
+                    `<li class="flex items-start gap-2 text-slate-600 text-sm">
+                        <i data-lucide="check-square" class="w-4.5 h-4.5 text-brand-600 mt-0.5 flex-shrink-0"></i>
+                        <span>${item}</span>
+                    </li>`
+                ).join('');
+
+                const resourcesHtml = step.resources.map(res => 
+                    `<li class="flex items-center gap-1.5 text-slate-505 text-xs">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-500"></i>
+                        <span>${res}</span>
+                    </li>`
+                ).join('');
+
+                stepElem.innerHTML = `
+                    <div class="absolute -left-[31px] top-1.5 w-4.5 h-4.5 rounded-full border-4 border-white bg-brand-600 shadow-md group-hover:scale-110 transition-transform"></div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-[#0066cc] uppercase tracking-widest bg-brand-50 px-2.5 py-1 rounded-lg">${step.phase}</span>
+                            <span class="text-xs text-slate-400 font-medium flex items-center gap-1">
+                                <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${step.duration}
+                            </span>
+                        </div>
+                        <h4 class="text-lg font-bold text-slate-850 group-hover:text-brand-600 transition-colors">${step.title}</h4>
+                        
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            ${skillsHtml}
+                        </div>
+
+                        <div class="bg-slate-50/50 p-4 rounded-xl border border-slate-100 space-y-2.5 mt-3">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wide block">Nhiệm vụ cần đạt:</span>
+                            <ul class="space-y-2">
+                                ${actionsHtml}
+                            </ul>
+                        </div>
+
+                        <div class="space-y-1.5 pt-1">
+                            <span class="text-[11px] font-bold text-emerald-600 uppercase tracking-wide flex items-center gap-1">
+                                <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Tài liệu gợi ý:
+                            </span>
+                            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${resourcesHtml}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(stepElem);
+            });
+
+            lucide.createIcons();
+        }
+
+        // ================== FEATURE: AI RECRUITMENT SIMULATOR ==================
+        function syncSimulatorFromProfile() {
+            document.getElementById('sim-skills').value = appState.profile.skills || '';
+            document.getElementById('sim-experience').value = appState.profile.strengths ? `Điểm mạnh: ${appState.profile.strengths}. \nĐiểm yếu: ${appState.profile.weaknesses || ''}` : '';
+            document.getElementById('sim-projects').value = appState.profile.interests ? `Định hướng/Sở thích: ${appState.profile.interests}` : '';
+            
+            if (appState.profile.target) {
+                const targetLower = appState.profile.target.toLowerCase();
+                const positionRadios = document.querySelectorAll('input[name="sim-position"]');
+                positionRadios.forEach(radio => {
+                    if (targetLower.includes(radio.value.toLowerCase().replace(' intern', ''))) {
+                        radio.checked = true;
+                        radio.dispatchEvent(new Event('change'));
+                    }
+                });
+            }
+
+            showToast("Đồng bộ dữ liệu thành công từ Hồ sơ năng lực!", "success");
+        }
+
+        async function startRecruitmentSimulation() {
+            const skills = document.getElementById('sim-skills').value.trim();
+            const certs = document.getElementById('sim-certs').value.trim();
+            const projects = document.getElementById('sim-projects').value.trim();
+            const experience = document.getElementById('sim-experience').value.trim();
+
+            if (!skills && !projects) {
+                showToast("Vui lòng cung cấp ít nhất Kỹ năng hoặc Dự án để AI tiến hành lọc hồ sơ!", "error");
+                return;
+            }
+
+            showAIThinking("Hệ thống đang sàng lọc CV tự động (ATS Screen)...");
+
+            const systemPrompt = "Bạn là hệ thống lọc hồ sơ tự động ATS và Giám đốc nhân sự. Hãy sàng lọc CV, chấm điểm, chỉ rõ ưu khuyết điểm bằng tiếng Việt.";
+            const userQuery = `Vị trí ứng tuyển: ${appState.simulator.targetPosition}
+            - Kỹ năng: ${skills}
+            - Chứng chỉ: ${certs}
+            - Dự án: ${projects}
+            - Hoạt động: ${experience}`;
+
+            const simSchema = {
+                type: "OBJECT",
+                properties: {
+                    score: { type: "INTEGER" },
+                    strengths: { type: "ARRAY", items: { type: "STRING" } },
+                    weaknesses: { type: "ARRAY", items: { type: "STRING" } },
+                    callback_rates: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                role: { type: "STRING" },
+                                rate: { type: "INTEGER" }
+                            },
+                            required: ["role", "rate"]
+                        }
+                    },
+                    improvements: { type: "ARRAY", items: { type: "STRING" } },
+                    first_question: { type: "STRING" }
+                },
+                required: ["score", "strengths", "weaknesses", "callback_rates", "improvements", "first_question"]
+            };
+
+            try {
+                const result = await fetchStructuredGeminiWithBackoff(systemPrompt, userQuery, simSchema);
+                
+                appState.simulator.cvScore = result.score;
+                appState.simulator.strengths = result.strengths;
+                appState.simulator.weaknesses = result.weaknesses;
+                appState.simulator.improvements = result.improvements;
+                appState.simulator.callbackRates = result.callback_rates;
+                
+                appState.simulator.interviewSession = {
+                    active: false,
+                    step: 1,
+                    totalSteps: 3,
+                    conversationLog: [],
+                    currentQuestion: result.first_question,
+                    isWaitingForNext: false
+                };
+
+                renderSimulationDashboardUI();
+                
+                document.getElementById('simulator-setup-step').classList.add('hidden');
+                document.getElementById('simulator-results-panel').classList.remove('hidden');
+
+                showToast("Sàng lọc hồ sơ hoàn tất! Chào mừng tới bàn phỏng vấn thử.", "success");
+            } catch (error) {
+                showToast("Sự cố giả lập CV: " + error.message, "error");
+            } finally {
+                hideAIThinking();
+            }
+        }
+
+        function renderSimulationDashboardUI() {
+            const sim = appState.simulator;
+            document.getElementById('sim-header-title').innerHTML = `Đang ứng tuyển vị trí: <span class="text-amber-400 font-extrabold underline">${sim.targetPosition}</span>`;
+
+            const circle = document.getElementById('sim-cv-circle');
+            const scoreText = document.getElementById('sim-cv-score-text');
+            const gradeBadge = document.getElementById('sim-cv-grade-badge');
+
+            if (circle && scoreText) {
+                const score = sim.cvScore;
+                scoreText.textContent = `${score}/100`;
+                const offset = 289 - (score / 100) * 289;
+                circle.style.strokeDashoffset = offset;
+
+                if (score >= 80) {
+                    gradeBadge.textContent = "HỒ SƠ XUẤT SẮC";
+                    gradeBadge.className = "mt-4 px-3 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-xl border border-emerald-200 animate-pulse";
+                } else if (score >= 60) {
+                    gradeBadge.textContent = "ĐẠT SƠ KHẢO";
+                    gradeBadge.className = "mt-4 px-3 py-1 bg-amber-50 text-amber-700 text-[10px] font-bold rounded-xl border border-amber-200";
+                } else {
+                    gradeBadge.textContent = "CẦN CẢI THIỆN GẤP";
+                    gradeBadge.className = "mt-4 px-3 py-1 bg-red-50 text-red-700 text-[10px] font-bold rounded-xl border border-red-200";
+                }
+            }
+
+            const strengthsList = document.getElementById('sim-cv-strengths');
+            strengthsList.innerHTML = sim.strengths.map(str => 
+                `<li class="flex items-start gap-2 text-xs text-slate-655 leading-relaxed">
+                    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0"></i>
+                    <span>${str}</span>
+                </li>`
+            ).join('');
+
+            const weaknessesList = document.getElementById('sim-cv-weaknesses');
+            weaknessesList.innerHTML = sim.weaknesses.map(weak => 
+                `<li class="flex items-start gap-2 text-xs text-slate-655 leading-relaxed">
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-500 mt-0.5 flex-shrink-0"></i>
+                    <span>${weak}</span>
+                </li>`
+            ).join('');
+
+            const callbackContainer = document.getElementById('sim-callback-rates-container');
+            callbackContainer.innerHTML = sim.callbackRates.map(cb => {
+                let barColor = "bg-[#0066cc]";
+                if (cb.rate >= 80) barColor = "bg-emerald-500";
+                else if (cb.rate < 50) barColor = "bg-rose-500";
+
+                return `
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1.5 shadow-sm">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-slate-800">${cb.role}</span>
+                            <span class="font-black text-slate-900">${cb.rate}%</span>
+                        </div>
+                        <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} rounded-full transition-all duration-1000" style="width: ${cb.rate}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const improvementsList = document.getElementById('sim-cv-improvements');
+            improvementsList.innerHTML = sim.improvements.map(imp => 
+                `<li class="flex gap-2 text-xs text-slate-655 items-start">
+                    <i data-lucide="lightbulb" class="w-4.5 h-4.5 text-amber-500 mt-0.5 flex-shrink-0"></i>
+                    <span>${imp}</span>
+                </li>`
+            ).join('');
+
+            document.getElementById('sim-interview-launch-state').classList.remove('hidden');
+            document.getElementById('sim-interview-active-state').classList.add('hidden');
+
+            lucide.createIcons();
+        }
+
+        function startInterviewMockSession() {
+            const session = appState.simulator.interviewSession;
+            session.active = true;
+
+            document.getElementById('sim-interview-launch-state').classList.add('hidden');
+            document.getElementById('sim-interview-active-state').classList.remove('hidden');
+
+            const names = ["Mr. Minh Quân - Tech Lead", "Ms. Phương Anh - HR Manager", "Mr. Jonathan - Senior Developer"];
+            const selectedName = names[Math.floor(Math.random() * names.length)];
+            document.getElementById('sim-interviewer-name').textContent = selectedName;
+
+            session.conversationLog = [
+                { sender: 'interviewer', text: session.currentQuestion, score: null, feedback: '' }
+            ];
+
+            renderInterviewMessages();
+            lucide.createIcons();
+        }
+
+        function renderInterviewMessages() {
+            const container = document.getElementById('sim-interview-conversation-log');
+            container.innerHTML = '';
+
+            appState.simulator.interviewSession.conversationLog.forEach(msg => {
+                const bubble = document.createElement('div');
+                bubble.className = "space-y-1.5";
+
+                if (msg.sender === 'interviewer') {
+                    bubble.innerHTML = `
+                        <div class="flex gap-2 max-w-[90%]">
+                            <div class="w-6 h-6 rounded bg-slate-100 flex-shrink-0 flex items-center justify-center text-slate-600 font-bold text-[9px]">HR</div>
+                            <div class="bg-slate-50 border border-slate-150 p-2.5 rounded-r-xl rounded-bl-xl leading-relaxed text-slate-700 font-medium">
+                                ${msg.text}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const gradingHtml = msg.score !== null 
+                        ? `<div class="mt-2 p-2 bg-amber-50 border border-amber-100 rounded-lg text-[11px] text-amber-900 leading-relaxed font-semibold">
+                            <p class="font-bold flex items-center gap-1 text-xs text-amber-955"><i data-lucide="award" class="w-4 h-4"></i> Điểm AI chấm: ${msg.score}/10</p>
+                            <p class="mt-1 font-light">${msg.feedback}</p>
+                           </div>`
+                        : '';
+
+                    bubble.innerHTML = `
+                        <div class="flex gap-2 max-w-[90%] ml-auto justify-end">
+                            <div class="bg-brand-600 text-white p-2.5 rounded-l-xl rounded-tr-xl leading-relaxed font-medium">
+                                ${msg.text}
+                                ${gradingHtml}
+                            </div>
+                            <div class="w-6 h-6 rounded bg-brand-100 flex-shrink-0 flex items-center justify-center text-brand-700 font-bold text-[9px] uppercase">SV</div>
+                        </div>
+                    `;
+                }
+
+                container.appendChild(bubble);
+            });
+
+            container.scrollTop = container.scrollHeight;
+            lucide.createIcons();
+        }
+
+        async function submitInterviewAnswer() {
+            const inputEl = document.getElementById('sim-interview-user-input');
+            const answerText = inputEl.value.trim();
+            if (!answerText) return;
+
+            const session = appState.simulator.interviewSession;
+            session.conversationLog.push({
+                sender: 'user',
+                text: answerText,
+                score: null,
+                feedback: ''
+            });
+
+            inputEl.value = '';
+            renderInterviewMessages();
+
+            const submitBtn = document.getElementById('sim-btn-submit-answer');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50');
+
+            showAIThinking("Nhà tuyển dụng ảo đang nhận định và chấm điểm câu trả lời...");
+
+            const systemPrompt = "Bạn là giám khảo chuyên môn khó tính và giàu kinh nghiệm. Hãy lắng nghe câu trả lời phỏng vấn, đánh giá thực chất, chấm điểm trên thang 10 bằng tiếng Việt.";
+            const userQuery = `Vị trí: ${appState.simulator.targetPosition}
+            - Câu hỏi: "${session.currentQuestion}"
+            - Câu trả lời: "${answerText}"
+            - Vòng: ${session.step} / ${session.totalSteps}`;
+
+            const evaluationSchema = {
+                type: "OBJECT",
+                properties: {
+                    grade: { type: "INTEGER" },
+                    feedback: { type: "STRING" },
+                    next_question: { type: "STRING" }
+                },
+                required: ["grade", "feedback", "next_question"]
+            };
+
+            try {
+                const response = await fetchStructuredGeminiWithBackoff(systemPrompt, userQuery, evaluationSchema);
+                const lastMsg = session.conversationLog[session.conversationLog.length - 1];
+                lastMsg.score = response.grade;
+                lastMsg.feedback = response.feedback;
+
+                session.currentQuestion = response.next_question;
+                
+                renderInterviewMessages();
+                lucide.createIcons();
+
+                session.isWaitingForNext = true;
+                document.getElementById('sim-btn-submit-answer').classList.add('hidden');
+                document.getElementById('sim-btn-next-question').classList.remove('hidden');
+            } catch (error) {
+                showToast("Lỗi chấm điểm phỏng vấn: " + error.message, "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50');
+                hideAIThinking();
+            }
+        }
+
+        function advanceToNextInterviewQuestion() {
+            const session = appState.simulator.interviewSession;
+            session.step++;
+
+            if (session.step > session.totalSteps) {
+                session.conversationLog.push({
+                    sender: 'interviewer',
+                    text: `🏆 **Chúc mừng bạn đã hoàn thành phiên phỏng vấn thử thách!** \nBạn đã hoàn thành xuất sắc các câu hỏi chuyên môn thực tế. Hãy dùng bản đánh giá này để củng cố tự tin trước khi đi phỏng vấn nhé!`,
+                    score: null,
+                    feedback: ''
+                });
+                renderInterviewMessages();
+                
+                document.getElementById('sim-interview-user-input').disabled = true;
+                document.getElementById('sim-btn-next-question').classList.add('hidden');
+                document.getElementById('sim-btn-submit-answer').classList.add('hidden');
+                showToast("Hoàn tất quy trình phỏng vấn giả định!", "success");
+            } else {
+                session.conversationLog.push({
+                    sender: 'interviewer',
+                    text: session.currentQuestion,
+                    score: null,
+                    feedback: ''
+                });
+                renderInterviewMessages();
+
+                document.getElementById('sim-interview-step-counter').textContent = `Vòng ${session.step} / ${session.totalSteps}`;
+
+                session.isWaitingForNext = false;
+                document.getElementById('sim-btn-next-question').classList.add('hidden');
+                document.getElementById('sim-btn-submit-answer').classList.remove('hidden');
+            }
+
+            lucide.createIcons();
+        }
+
+        function resetSimulation() {
+            document.getElementById('simulator-setup-step').classList.remove('hidden');
+            document.getElementById('simulator-results-panel').classList.add('hidden');
+            document.getElementById('sim-interview-user-input').disabled = false;
+            document.getElementById('sim-interview-user-input').value = '';
+            document.getElementById('sim-btn-next-question').classList.add('hidden');
+            document.getElementById('sim-btn-submit-answer').classList.remove('hidden');
+        }
+
+        // ================== FEATURE 4: JOB RECOMMENDATIONS & GAP ANALYSIS ==================
+        async function generateJobs() {
+            if (!appState.profile.skills || !appState.profile.target) {
+                showToast("Vui lòng điền đủ Kỹ năng và Mục tiêu công việc ở tab Hồ sơ để AI tìm việc làm thích hợp!", "error");
+                switchTab('profile');
+                return;
+            }
+
+            const thinkingStatuses = [
+                "Đang quét thông tin của tất cả 64 Tỉnh thành...",
+                "Đang lọc dữ liệu các Tập đoàn & Công ty thực tế...",
+                "Đang tính toán mức độ So Khớp Năng Lực...",
+                "Đang kiểm kê các Kỹ năng thiếu hụt...",
+                "Đang phân tích lộ trình cải thiện CV..."
+            ];
+            
+            let statusIdx = 0;
+            showAIThinking(thinkingStatuses[statusIdx]);
+            const statusInterval = setInterval(() => {
+                statusIdx = (statusIdx + 1) % thinkingStatuses.length;
+                const statusTxt = document.getElementById('ai-thinking-status');
+                if (statusTxt) statusTxt.textContent = thinkingStatuses[statusIdx];
+            }, 2000);
+
+            const systemPrompt = "Bạn là chuyên gia phân tích nhân lực và thợ săn đầu người (Headhunter) tài năng tại Việt Nam. Nhiệm vụ của bạn là nghiên cứu hồ sơ để trả về danh sách công việc tương thích bằng tiếng Việt.";
+            const userQuery = `Dưới đây là hồ sơ của tôi:
+                - Địa điểm: ${appState.profile.location}
+                - Trình độ: ${appState.profile.edu} (Chuyên ngành: ${appState.profile.major}, GPA: ${appState.profile.gpa})
+                - Kỹ năng hiện có: ${appState.profile.skills}
+                - Điểm mạnh chính: ${appState.profile.strengths}
+                - Điểm yếu: ${appState.profile.weaknesses}
+                - Mục tiêu nghề nghiệp: ${appState.profile.target}
+                
+                Hãy đề xuất ít nhất từ 6 đến 8 vị trí công việc thực tế khác nhau, phong phú và đa dạng đang tuyển dụng phổ biến tại thị trường Việt Nam phù hợp nhất với hồ sơ sinh viên này.`;
+
+            const jobsSchema = {
+                type: "OBJECT",
+                properties: {
+                    jobs: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                title: { type: "STRING" },
+                                company: { type: "STRING" },
+                                location: { type: "STRING" },
+                                match_score: { type: "INTEGER" },
+                                salary_range: { type: "STRING" },
+                                description: { type: "STRING" },
+                                skills_needed: { type: "ARRAY", items: { type: "STRING" } },
+                                why_match: { type: "STRING" }
+                            },
+                            required: ["title", "company", "location", "match_score", "salary_range", "description", "skills_needed", "why_match"]
+                        }
+                    }
+                },
+                required: ["jobs"]
+            };
+
+            try {
+                const responseJSON = await fetchStructuredGeminiWithBackoff(systemPrompt, userQuery, jobsSchema);
+                appState.jobs = responseJSON;
+                localStorage.setItem('career_ai_jobs', JSON.stringify(responseJSON));
+                renderJobsUI();
+                showToast("Đã quét và tìm kiếm thành công các cơ hội việc làm tối ưu!", "success");
+            } catch (error) {
+                showToast("Gặp sự cố kết nối dữ liệu tuyển dụng: " + error.message, "error");
+            } finally {
+                clearInterval(statusInterval);
+                hideAIThinking();
+            }
+        }
+
+        function renderJobsUI() {
+            if (!appState.jobs) return;
+
+            document.getElementById('jobs-empty').classList.add('hidden');
+            document.getElementById('jobs-content').classList.remove('hidden');
+
+            const container = document.getElementById('jobs-list-container');
+            container.innerHTML = '';
+
+            let totalMatch = 0;
+            let allRequiredSkills = [];
+            const userSkills = appState.profile.skills ? appState.profile.skills.split(',').map(s => s.trim().toLowerCase()).filter(Boolean) : [];
+
+            appState.jobs.jobs.forEach(job => {
+                totalMatch += job.match_score;
+                job.skills_needed.forEach(sk => {
+                    if (!allRequiredSkills.includes(sk.toLowerCase())) {
+                        allRequiredSkills.push(sk.toLowerCase());
+                    }
+                });
+            });
+
+            const avgMatch = Math.round(totalMatch / appState.jobs.jobs.length);
+            const matchedSkillsList = [];
+            const missingSkillsList = [];
+
+            allRequiredSkills.forEach(skill => {
+                const found = userSkills.some(us => us.includes(skill) || skill.includes(us));
+                if (found) {
+                    matchedSkillsList.push(skill);
+                } else {
+                    missingSkillsList.push(skill);
+                }
+            });
+
+            if (missingSkillsList.length === 0 && allRequiredSkills.length > 0) {
+                missingSkillsList.push("quản lý dự án", "tiếng anh chuyên ngành");
+            }
+
+            const circle = document.getElementById('match-circle-progress');
+            const scoreText = document.getElementById('match-score-text');
+            const badge = document.getElementById('overall-readiness-badge');
+            const analysisDesc = document.getElementById('match-analysis-short');
+
+            if (circle && scoreText) {
+                const offset = 326.7 - (avgMatch / 100) * 326.7;
+                circle.style.strokeDashoffset = offset;
+                scoreText.textContent = `${avgMatch}%`;
+            }
+
+            if (badge) {
+                if (avgMatch >= 90) {
+                    badge.textContent = "Sẵn Sàng Làm Việc";
+                    badge.className = "px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-lg uppercase tracking-wide";
+                    analysisDesc.textContent = "Hồ sơ của bạn cực kỳ vững vàng. Hãy tự tin rải CV ngay lập tức để nhận các cuộc hẹn phỏng vấn!";
+                } else if (avgMatch >= 75) {
+                    badge.textContent = "Đang Hoàn Thiện";
+                    badge.className = "px-3 py-1 bg-brand-50 text-[#0066cc] text-xs font-bold rounded-lg uppercase tracking-wide";
+                    analysisDesc.textContent = "Bạn đã có những kiến thức cơ bản tốt. Hãy tập trung bổ sung 1-2 kỹ năng cốt lõi còn thiếu để mở rộng cơ hội.";
+                } else {
+                    badge.textContent = "Cần Bổ Sung";
+                    badge.className = "px-3 py-1 bg-amber-50 text-amber-750 text-xs font-bold rounded-lg uppercase tracking-wide";
+                    analysisDesc.textContent = "Bộ kỹ năng thực tế còn khá mỏng. Hãy học thêm các kỹ năng thiếu thông qua bản đồ lộ trình của Supitv.";
+                }
+            }
+
+            const matchedContainer = document.getElementById('analysis-matched-skills');
+            const missingContainer = document.getElementById('analysis-missing-skills');
+
+            matchedContainer.innerHTML = matchedSkillsList.length 
+                ? matchedSkillsList.map(s => `<span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium rounded-lg uppercase">${s}</span>`).join('')
+                : `<span class="text-xs text-slate-400 italic">Chưa có kỹ năng tương thích</span>`;
+
+            missingContainer.innerHTML = missingSkillsList.length
+                ? missingSkillsList.map(s => `<span class="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-200 text-xs font-medium rounded-lg uppercase">${s}</span>`).join('')
+                : `<span class="text-xs text-slate-400 italic">Không có khuyết hụt đáng kể</span>`;
+
+            const tipsContainer = document.getElementById('analysis-improvement-tips');
+            tipsContainer.innerHTML = '';
+            
+            const steps = [
+                {
+                    title: "Thực hành xây dựng Portfolio thực tế",
+                    desc: `Đối với kỹ năng còn thiếu như <strong class="text-rose-600 font-semibold uppercase">${missingSkillsList.slice(0,2).join(', ') || 'kiến thức thực hành'}</strong>, hãy chủ động làm các dự án nhỏ cá nhân.`
+                },
+                {
+                    title: "Rèn luyện qua tab 'AI Tuyển Dụng' của Supitv",
+                    desc: "Sử dụng trình giả lập phỏng vấn 1:1 định kỳ để cải thiện khả năng đối đáp nhanh nhạy và tự tin trước câu hỏi hóc búa của doanh nghiệp."
+                }
+            ];
+
+            steps.forEach((step, idx) => {
+                const div = document.createElement('div');
+                div.className = "flex gap-2 text-xs sm:text-sm text-slate-655 items-start";
+                div.innerHTML = `
+                    <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">${idx+1}</span>
+                    <p><strong class="text-slate-800 font-semibold">${step.title}:</strong> ${step.desc}</p>
+                `;
+                tipsContainer.appendChild(div);
+            });
+
+            appState.jobs.jobs.forEach((job, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-brand-100 transition-all duration-300 relative overflow-hidden flex flex-col justify-between";
+
+                let matchColor = "text-amber-500 bg-amber-50";
+                if (job.match_score >= 90) matchColor = "text-emerald-600 bg-emerald-50";
+                else if (job.match_score < 75) matchColor = "text-blue-600 bg-blue-50";
+
+                const reqSkillsHtml = job.skills_needed.map(sk => 
+                    `<span class="text-[10px] bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg font-bold uppercase">${sk}</span>`
+                ).join('');
+
+                // Safely escape quotes for JS parameter
+                const titleEscaped = job.title.replace(/'/g, "\\'").replace(/"/g, '\\"');
+                const companyEscaped = job.company.replace(/'/g, "\\'").replace(/"/g, '\\"');
+
+                card.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="space-y-1">
+                                <h4 class="text-base font-extrabold text-slate-850 hover:text-[#0066cc] cursor-pointer transition-colors leading-snug">${job.title}</h4>
+                                <p class="text-xs text-slate-505 font-bold flex items-center gap-1.5 mt-1">
+                                    <i data-lucide="building" class="w-4 h-4 text-slate-400"></i> ${job.company}
+                                </p>
+                            </div>
+                            <div class="px-3.5 py-2 rounded-xl ${matchColor} text-center flex-shrink-0 shadow-inner">
+                                <span class="text-xs font-black block leading-none font-mono">${job.match_score}%</span>
+                                <span class="text-[8px] font-extrabold tracking-wider uppercase block mt-1">Khớp</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-4 text-xs text-slate-505 font-semibold bg-slate-50 p-2.5 rounded-xl">
+                            <span class="flex items-center gap-1">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-slate-400"></i> ${job.location}
+                            </span>
+                            <span class="flex items-center gap-1 text-emerald-600 font-bold">
+                                <i data-lucide="dollar-sign" class="w-4 h-4 text-emerald-500"></i> ${job.salary_range}
+                            </span>
+                        </div>
+
+                        <div class="space-y-2.5 text-slate-600 text-sm leading-relaxed">
+                            <p class="font-medium">${job.description}</p>
+                            <div class="bg-brand-50/50 p-3.5 rounded-2xl border border-brand-100 text-xs text-brand-850">
+                                <strong class="text-[#0066cc] block mb-1 flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-600 animate-pulse"></i>Tại sao phù hợp:</strong>
+                                ${job.why_match}
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5 pt-1">
+                            <span class="text-[10px] font-bold text-slate-405 uppercase block font-mono">Yêu cầu chủ chốt:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${reqSkillsHtml}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <button onclick="writeCoverLetter('${titleEscaped}', '${companyEscaped}')" class="px-3.5 py-2 hover:bg-brand-50 text-[#0066cc] border border-brand-200 text-xs font-extrabold rounded-xl transition-all flex items-center gap-1">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Soạn Cover Letter AI
+                        </button>
+                        <button onclick="openApplyModal('${titleEscaped}', '${companyEscaped}')" class="px-4 py-2 bg-[#0066cc] hover:bg-[#0052a3] text-white text-xs font-extrabold rounded-xl transition-all shadow-md transform active:scale-95 hover:-translate-y-0.5">
+                            Ứng tuyển Ngay
+                        </button>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function writeCoverLetter(jobTitle, company) {
+            switchTab('chat');
+            const welcomeText = `Viết thư ứng tuyển (Cover Letter) bằng tiếng Việt cho tôi để nộp vào vị trí ${jobTitle} tại công ty ${company}. Làm nổi bật kỹ năng và điểm mạnh cốt lõi trong hồ sơ cá nhân của tôi nhé.`;
+            sendSuggestedPrompt(welcomeText);
+        }
+
+        // ================== INTERACTIVE APPLY MODAL LOGIC & ACTUAL FILE UPLOADER ==================
+        function openApplyModal(jobTitle, company) {
+            appState.currentApplyingJob = { title: jobTitle, company: company };
+
+            document.getElementById('apply-modal-form-step').classList.remove('hidden');
+            document.getElementById('apply-modal-success-step').classList.add('hidden');
+
+            document.getElementById('apply-job-title').textContent = jobTitle;
+            document.getElementById('apply-job-company').textContent = company;
+
+            const nameInput = document.getElementById('apply-name');
+            nameInput.value = appState.isLoggedIn && appState.currentUser ? appState.currentUser.name : "Nguyễn Văn A";
+            document.getElementById('apply-phone').value = "";
+
+            document.getElementById('apply-preview-major').textContent = appState.profile.major || "Chưa cập nhật";
+            document.getElementById('apply-preview-gpa').textContent = appState.profile.gpa || "Chưa cập nhật";
+            document.getElementById('apply-preview-skills').textContent = appState.profile.skills || "Chưa cập nhật";
+            
+            document.getElementById('apply-coverletter').value = "";
+            
+            // Clean/Reset actual File Upload State
+            appState.uploadedCvFile = null;
+            document.getElementById('apply-cv-file-input').value = '';
+            document.getElementById('cv-file-display-name').textContent = "Tải tệp lên";
+            document.getElementById('cv-file-display-name').className = "text-xs font-bold text-slate-850 flex items-center gap-1";
+            document.getElementById('cv-file-display-desc').textContent = "PDF, DOCX tối đa 10MB";
+            document.getElementById('cv-file-display-desc').className = "text-[9px] text-slate-400 mt-0.5 font-medium leading-none";
+
+            // Default to AI Profile option
+            toggleCvOption('ai-profile');
+
+            document.getElementById('apply-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function toggleCvOption(option) {
+            const radioAi = document.querySelector('input[name="apply-cv-option"][value="ai-profile"]');
+            const radioFile = document.querySelector('input[name="apply-cv-option"][value="file"]');
+            
+            const labelAi = document.getElementById('label-cv-ai');
+            const labelFile = document.getElementById('label-cv-file');
+            
+            if (option === 'ai-profile') {
+                radioAi.checked = true;
+                labelAi.className = "flex items-center gap-2 p-2.5 rounded-xl border border-brand-250 bg-brand-50/30 cursor-pointer hover:bg-brand-50 transition-colors w-full";
+                labelFile.className = "flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all w-full";
+            } else {
+                radioFile.checked = true;
+                labelFile.className = "flex items-center gap-2 p-2.5 rounded-xl border border-brand-250 bg-brand-50/30 cursor-pointer hover:bg-brand-50 transition-colors w-full";
+                labelAi.className = "flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all w-full";
+            }
+        }
+
+        // Trigger the hidden file browser input securely
+        function triggerFileInput(event) {
+            event.stopPropagation();
+            event.preventDefault();
+            
+            // Trigger input click
+            document.getElementById('apply-cv-file-input').click();
+        }
+
+        // Handle the selected file update
+        function handleCvFileSelection(event) {
+            const file = event.target.files[0];
+            const displayName = document.getElementById('cv-file-display-name');
+            const displayDesc = document.getElementById('cv-file-display-desc');
+            const labelFile = document.getElementById('label-cv-file');
+            
+            if (file) {
+                // Size validation: 10MB
+                if (file.size > 10 * 1024 * 1024) {
+                    showToast("Kích thước tệp vượt quá giới hạn 10MB!", "error");
+                    event.target.value = '';
+                    return;
+                }
+
+                // File extension validation
+                const extension = file.name.split('.').pop().toLowerCase();
+                if (!['pdf', 'docx', 'doc'].includes(extension)) {
+                    showToast("Định dạng tệp không được hỗ trợ! Chỉ cho phép PDF, DOC, DOCX.", "error");
+                    event.target.value = '';
+                    return;
+                }
+
+                appState.uploadedCvFile = {
+                    name: file.name,
+                    size: file.size,
+                    type: file.type
+                };
+
+                // UI adjustments indicating active file
+                displayName.textContent = file.name;
+                displayName.className = "text-xs font-bold text-emerald-600 flex items-center gap-1 truncate max-w-[200px]";
+                displayDesc.textContent = `Đã đính kèm (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+                displayDesc.className = "text-[9px] text-emerald-500 mt-0.5 font-bold leading-none";
+                
+                labelFile.classList.remove('border-slate-200');
+                labelFile.classList.add('border-emerald-400', 'bg-emerald-50/25');
+
+                toggleCvOption('file');
+                showToast(`Đã tải lên tệp CV thành công: ${file.name}`, "success");
+            }
+            lucide.createIcons();
+        }
+
+        function closeApplyModal() {
+            document.getElementById('apply-modal').classList.add('hidden');
+            appState.currentApplyingJob = null;
+        }
+
+        async function generateInstantCoverLetter() {
+            const textarea = document.getElementById('apply-coverletter');
+            if (!appState.currentApplyingJob) return;
+
+            textarea.value = "AI đang tự động phác thảo thư ứng tuyển cá nhân hóa...";
+
+            const systemPrompt = "Bạn là người soạn hồ sơ CV và Cover Letter giỏi nhất. Hãy viết một bức thư ứng tuyển ngắn khoảng 100-150 từ bằng tiếng Việt tự nhiên và chuyên nghiệp.";
+            const userQuery = `Hãy viết một bức thư cover letter ứng tuyển vào vị trí "${appState.currentApplyingJob.title}" tại "${appState.currentApplyingJob.company}".
+            Dựa trên hồ sơ của tôi:
+            - Chuyên ngành: ${appState.profile.major || 'Công nghệ'}
+            - Kỹ năng cốt lõi: ${appState.profile.skills || 'Kỹ năng chuyên môn'}
+            - Điểm mạnh chính: ${appState.profile.strengths || 'Tự học tốt, chăm chỉ'}`;
+
+            try {
+                const response = await fetchGeminiWithBackoff(systemPrompt, userQuery);
+                textarea.value = response.replace(/\*\*/g, '').trim();
+            } catch (error) {
+                textarea.value = `Kính gửi Bộ phận Nhân sự ${appState.currentApplyingJob.company},\n\nEm viết thư này để bày tỏ mong muốn được ứng tuyển vào vị trí ${appState.currentApplyingJob.title}. Với nền tảng kiến thức chuyên ngành học tập cùng tinh thần trách nhiệm cao, em tin mình sẽ đóng góp giá trị tích cực cho quý công ty.\n\nTrân trọng,\n${document.getElementById('apply-name').value}`;
+            }
+        }
+
+        function submitApplicationAction() {
+            const name = document.getElementById('apply-name').value.trim();
+            const phone = document.getElementById('apply-phone').value.trim();
+            const cvOption = document.querySelector('input[name="apply-cv-option"]:checked').value;
+
+            if (!name) {
+                showToast("Vui lòng nhập Họ và tên để tiếp tục ứng tuyển!", "error");
+                return;
+            }
+
+            if (!phone) {
+                showToast("Vui lòng cung cấp số điện thoại để nhà tuyển dụng liên hệ lại!", "error");
+                return;
+            }
+
+            // Verify a file exists if File Option is chosen
+            if (cvOption === 'file' && !appState.uploadedCvFile) {
+                showToast("Vui lòng tải lên tệp CV (PDF/DOCX) trước khi bấm gửi!", "error");
+                document.getElementById('apply-cv-file-input').click();
+                return;
+            }
+
+            document.getElementById('apply-modal-form-step').classList.add('hidden');
+            document.getElementById('apply-modal-success-step').classList.remove('hidden');
+            
+            showToast(`Gửi hồ sơ ứng tuyển vị trí ${appState.currentApplyingJob.title} thành công!`, "success");
+            lucide.createIcons();
+        }
+
+        // ================== DIRECT CHATBOT SYSTEM ==================
+        function parseMarkdownToHtml(text) {
+            let html = text;
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
+            html = html.replace(/### (.*?)(?:\n|$)/g, '<h4 class="font-bold text-[#0066cc] text-sm sm:text-base mt-4 mb-2">$1</h4>');
+            html = html.replace(/• (.*?)(?:\n|$)/g, '<li class="ml-4 list-disc text-slate-655 text-sm mb-1.5">$1</li>');
+            html = html.replace(/(\d+)\.\s+\*(.*?)\*/g, '<span class="font-bold text-slate-800">$1. $2</span>');
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        }
+
+        function renderChatHistoryUI() {
+            const container = document.getElementById('chat-messages-container');
+            container.innerHTML = '';
+
+            const welcomeMsg = document.createElement('div');
+            welcomeMsg.className = "flex gap-3 max-w-[85%]";
+            welcomeMsg.innerHTML = `
+                <div class="w-8 h-8 rounded-lg bg-slate-100 flex-shrink-0 flex items-center justify-center text-slate-600">
+                    <i data-lucide="bot" class="w-4 h-4"></i>
+                </div>
+                <div class="bg-slate-50 border border-slate-100 p-3.5 rounded-r-2xl rounded-bl-2xl text-sm leading-relaxed text-slate-700 font-medium">
+                    Chào bạn! Tôi là Trợ lý Định hướng Supitv AI. Hãy thảo luận với tôi bất kỳ điều gì về:
+                    <ul class="list-disc pl-5 mt-2 space-y-1 text-slate-600 font-semibold">
+                       <li>Cách chỉnh sửa CV ấn tượng</li>
+                       <li>Chuẩn bị phỏng vấn thử thực tế</li>
+                       <li>Cách đàm phán mức lương đầu tay</li>
+                    </ul>
+                </div>
+            `;
+            container.appendChild(welcomeMsg);
+
+            appState.chatHistory.forEach(msg => {
+                const bubble = document.createElement('div');
+                
+                if (msg.role === 'user') {
+                    bubble.className = "flex gap-3 max-w-[85%] ml-auto justify-end";
+                    bubble.innerHTML = `
+                        <div class="bg-[#0066cc] text-white p-3.5 rounded-l-2xl rounded-tr-2xl text-sm leading-relaxed shadow-sm font-medium">
+                            ${msg.text}
+                        </div>
+                        <div class="w-8 h-8 rounded-lg bg-brand-100 text-[#0066cc] flex-shrink-0 flex items-center justify-center font-bold text-xs uppercase">SV</div>
+                    `;
+                } else {
+                    bubble.className = "flex gap-3 max-w-[85%]";
+                    const parsedHtml = parseMarkdownToHtml(msg.text);
+                    bubble.innerHTML = `
+                        <div class="w-8 h-8 rounded-lg bg-slate-100 flex-shrink-0 flex items-center justify-center text-slate-600">
+                            <i data-lucide="bot" class="w-4 h-4"></i>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-100 p-3.5 rounded-r-2xl rounded-bl-2xl text-sm leading-relaxed text-slate-700 w-full font-medium">
+                            ${parsedHtml}
+                        </div>
+                    `;
+                }
+                container.appendChild(bubble);
+            });
+
+            container.scrollTop = container.scrollHeight;
+            lucide.createIcons();
+        }
+
+        async function sendChatMessage() {
+            const inputField = document.getElementById('chat-input-field');
+            const text = inputField.value.trim();
+            if (!text) return;
+
+            appState.chatHistory.push({ role: 'user', text: text });
+            inputField.value = '';
+            renderChatHistoryUI();
+
+            const container = document.getElementById('chat-messages-container');
+            const loaderBubble = document.createElement('div');
+            loaderBubble.id = "ai-chat-loading-placeholder";
+            loaderBubble.className = "flex gap-3 max-w-[85%]";
+            loaderBubble.innerHTML = `
+                <div class="w-8 h-8 rounded-lg bg-slate-100 flex-shrink-0 flex items-center justify-center text-slate-600">
+                    <i data-lucide="bot" class="w-4 h-4 animate-spin"></i>
+                </div>
+                <div class="bg-slate-50 border border-slate-100 p-3.5 rounded-r-2xl rounded-bl-2xl text-sm leading-relaxed text-slate-500 flex items-center gap-2 font-semibold">
+                    <span>AI đang phân tích hồ sơ và câu hỏi...</span>
+                </div>
+            `;
+            container.appendChild(loaderBubble);
+            container.scrollTop = container.scrollHeight;
+            lucide.createIcons();
+
+            const systemPrompt = `Bạn là Trợ lý Định hướng Nghề nghiệp AI xuất sắc thuộc hệ thống Supitv. 
+            Nhiệm vụ của bạn là tư vấn tận tâm và hướng dẫn chính xác cách khắc phục điểm yếu, thiết lập lộ trình học và chỉnh sửa CV cho sinh viên.
+            Dữ liệu sinh viên hiện tại:
+            - Chuyên ngành: ${appState.profile.major || 'Chưa cập nhật'}
+            - Kỹ năng hiện có: ${appState.profile.skills || 'Chưa cập nhật'}
+            - Mục tiêu công việc: ${appState.profile.target || 'Chưa cập nhật'}
+            - Điểm mạnh: ${appState.profile.strengths || 'Chưa cập nhật'}
+            - Điểm yếu: ${appState.profile.weaknesses || 'Chưa cập nhật'}`;
+
+            try {
+                const responseText = await fetchGeminiWithBackoff(systemPrompt, text);
+                
+                const loader = document.getElementById('ai-chat-loading-placeholder');
+                if (loader) loader.remove();
+
+                appState.chatHistory.push({ role: 'model', text: responseText });
+                localStorage.setItem('career_ai_chat', JSON.stringify(appState.chatHistory));
+                renderChatHistoryUI();
+            } catch (e) {
+                const loader = document.getElementById('ai-chat-loading-placeholder');
+                if (loader) loader.remove();
+                showToast("Lỗi phân tích từ trợ lý ảo!", "error");
+            }
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function sendSuggestedPrompt(promptText) {
+            document.getElementById('chat-input-field').value = promptText;
+            sendChatMessage();
+        }
+
+        function clearChatHistory() {
+            appState.chatHistory = [];
+            localStorage.removeItem('career_ai_chat');
+            renderChatHistoryUI();
+            showToast("Đã xóa sạch lịch sử trò chuyện định hướng!", "info");
+        }
+
+        // ================== MODERN AUTHENTICATION MANAGEMENT ==================
+        let authMode = 'signin'; // 'signin' or 'signup'
+
+        function openAuthModal(mode = 'signin') {
+            authMode = mode;
+            const modal = document.getElementById('auth-modal');
+            const title = document.getElementById('auth-modal-title');
+            const desc = document.getElementById('auth-modal-desc');
+            const nameContainer = document.getElementById('auth-name-container');
+            const nameInput = document.getElementById('auth-name');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const toggleBtn = document.getElementById('auth-modal-toggle-btn');
+
+            document.getElementById('auth-username').value = "";
+            document.getElementById('auth-password').value = "";
+            nameInput.value = "";
+
+            if (authMode === 'signup') {
+                title.textContent = "Đăng Ký Supitv";
+                desc.textContent = "Tạo hồ sơ và kết nối việc làm với PEER AI.";
+                nameContainer.classList.remove('hidden');
+                nameInput.required = true;
+                submitBtn.textContent = "Đăng Ký Tài Khoản";
+                toggleBtn.textContent = "Đã có tài khoản? Đăng nhập ngay";
+            } else {
+                title.textContent = "Đăng Nhập Supitv";
+                desc.textContent = "Đồng bộ hồ sơ và lộ trình học tập của bạn.";
+                nameContainer.classList.add('hidden');
+                nameInput.required = false;
+                submitBtn.textContent = "Đăng Nhập Hệ Thống";
+                toggleBtn.textContent = "Chưa có tài khoản? Đăng ký miễn phí";
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function toggleAuthMode() {
+            openAuthModal(authMode === 'signin' ? 'signup' : 'signin');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function handleAuthSubmit(event) {
+            event.preventDefault();
+            const username = document.getElementById('auth-username').value.trim();
+            const password = document.getElementById('auth-password').value.trim();
+            let users = JSON.parse(localStorage.getItem('career_ai_registered_users') || '[]');
+
+            if (authMode === 'signup') {
+                const name = document.getElementById('auth-name').value.trim();
+                if (!name) {
+                    showToast("Họ và Tên là bắt buộc khi đăng ký!", "error");
+                    return;
+                }
+
+                // Check for uniqueness
+                const exists = users.some(u => u.username.toLowerCase() === username.toLowerCase());
+                if (exists) {
+                    showToast("Tên đăng nhập này đã tồn tại trên hệ thống!", "error");
+                    return;
+                }
+
+                const newUser = { username, password, name };
+                users.push(newUser);
+                localStorage.setItem('career_ai_registered_users', JSON.stringify(users));
+                showToast("Đăng ký tài khoản thành công! Tiến hành đăng nhập.", "success");
+                
+                // Shift directly to Sign In with the credentials filled
+                openAuthModal('signin');
+                document.getElementById('auth-username').value = username;
+                document.getElementById('auth-password').value = password;
+            } else {
+                // strict validation: user must be registered in users database
+                const foundUser = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+                
+                if (!foundUser) {
+                    showToast("Tên đăng nhập hoặc mật khẩu chưa chính xác!", "error");
+                    return;
+                }
+
+                appState.isLoggedIn = true;
+                appState.currentUser = foundUser;
+                localStorage.setItem('career_ai_user', JSON.stringify(foundUser));
+                
+                updateAuthUI();
+                closeAuthModal();
+                showToast(`Chào mừng ${foundUser.name} đã đăng nhập thành công!`, "success");
+            }
+        }
+
+        function handleSignOut() {
+            appState.isLoggedIn = false;
+            appState.currentUser = null;
+            localStorage.removeItem('career_ai_user');
+            updateAuthUI();
+            showToast("Đã đăng xuất tài khoản thành công!", "info");
+        }
+
+        function updateAuthUI() {
+            const unlogged = document.getElementById('auth-unlogged');
+            const logged = document.getElementById('auth-logged');
+            const displayName = document.getElementById('user-display-name');
+
+            if (appState.isLoggedIn && appState.currentUser) {
+                unlogged.classList.add('hidden');
+                logged.classList.remove('hidden');
+                displayName.textContent = appState.currentUser.name;
+            } else {
+                unlogged.classList.remove('hidden');
+                logged.classList.add('hidden');
+            }
+        }
+
+        // ================== SYSTEM UTILS & DISPLAY CONTROL ==================
+        function showAIThinking(statusMessage) {
+            const overlay = document.getElementById('ai-thinking-overlay');
+            const statusText = document.getElementById('ai-thinking-status');
+            if (overlay && statusText) {
+                statusText.textContent = statusMessage;
+                overlay.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function hideAIThinking() {
+            const overlay = document.getElementById('ai-thinking-overlay');
+            if (overlay) {
+                overlay.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
